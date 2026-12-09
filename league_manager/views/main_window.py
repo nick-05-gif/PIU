@@ -7,12 +7,16 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QPushButton,
     QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
+from ..database import DEFAULT_DB_NAME
+from .login_dialog import LoginDialog
 from .matches_view import MatchesView
+from .pitch_view import PitchView
 from .standings_view import StandingsView
 from .teams_view import TeamsView
 
@@ -20,9 +24,12 @@ from .teams_view import TeamsView
 class MainWindow(QMainWindow):
     """Application shell with sidebar navigation."""
 
-    def __init__(self, db_name: str = "league_manager.db") -> None:
+    def __init__(
+        self, db_name: str = DEFAULT_DB_NAME, is_admin: bool = False
+    ) -> None:
         super().__init__()
         self.db_name = db_name
+        self.is_admin = is_admin
         self.setWindowTitle("Amateur League Manager")
         self.resize(1000, 650)
         self._build_ui()
@@ -46,22 +53,37 @@ class MainWindow(QMainWindow):
 
         self.navigation = QListWidget()
         self.navigation.setObjectName("navigation")
-        for label in ("Equipos y jugadores", "Partidos", "Clasificación"):
+        for label in (
+            "Teams & Players",
+            "Matches",
+            "Standings",
+            "Tactical Pitch",
+        ):
             item = QListWidgetItem(label)
             item.setTextAlignment(Qt.AlignmentFlag.AlignVCenter)
             self.navigation.addItem(item)
         self.navigation.setCurrentRow(0)
         sidebar_layout.addWidget(self.navigation)
         sidebar_layout.addStretch()
-        sidebar_layout.addWidget(QLabel("Gestión de ligas amateur"))
+        self.role_label = QLabel()
+        self.role_label.setObjectName("roleLabel")
+        sidebar_layout.addWidget(self.role_label)
+        self.logout_button = QPushButton("Switch User / Logout")
+        self.logout_button.clicked.connect(self._switch_user)
+        sidebar_layout.addWidget(self.logout_button)
+        sidebar_layout.addWidget(QLabel("Amateur league management"))
 
         self.pages = QStackedWidget()
-        self.pages.addWidget(TeamsView(self.db_name))
-        self.matches_view = MatchesView(self.db_name)
+        self.teams_view = TeamsView(self.db_name, is_admin=self.is_admin)
+        self.pages.addWidget(self.teams_view)
+        self.matches_view = MatchesView(self.db_name, is_admin=self.is_admin)
         self.standings_view = StandingsView(self.db_name)
+        self.pitch_view = PitchView(self.db_name)
         self.pages.addWidget(self.matches_view)
         self.pages.addWidget(self.standings_view)
+        self.pages.addWidget(self.pitch_view)
         self.navigation.currentRowChanged.connect(self._change_page)
+        self._update_role_label()
 
         layout.addWidget(sidebar)
         layout.addWidget(self.pages, 1)
@@ -74,6 +96,23 @@ class MainWindow(QMainWindow):
             self.matches_view.refresh()
         elif index == 2:
             self.standings_view.refresh()
+        elif index == 3:
+            self.pitch_view.refresh()
+
+    def _switch_user(self) -> None:
+        dialog = LoginDialog(self)
+        if dialog.exec():
+            self.set_role(dialog.is_admin)
+
+    def set_role(self, is_admin: bool) -> None:
+        self.is_admin = is_admin
+        self.teams_view.set_admin_mode(is_admin)
+        self.matches_view.set_admin_mode(is_admin)
+        self._update_role_label()
+
+    def _update_role_label(self) -> None:
+        role = "Administrator" if self.is_admin else "Guest (Read-Only)"
+        self.role_label.setText(f"Mode: {role}")
 
     def _center_on_screen(self) -> None:
         screen = self.screen()
@@ -103,6 +142,11 @@ class MainWindow(QMainWindow):
             font-size: 18px;
             font-weight: 700;
             letter-spacing: 1px;
+        }
+        #roleLabel {
+            color: #c3d0dc;
+            font-weight: 600;
+            padding: 8px 0;
         }
         #sidebar QLabel:last-child {
             color: #91a4b7;

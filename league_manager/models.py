@@ -46,6 +46,161 @@ def get_all_teams(db_name: str = DEFAULT_DB_NAME) -> list[dict[str, Any]]:
         return _rows_as_dicts(cursor)
 
 
+def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
+    """Populate an empty database with sample LaLiga teams, squads, and fixtures."""
+    if get_all_teams(db_name):
+        return
+
+    teams = (
+        (
+            "Real Madrid",
+            "Madrid",
+            (
+                ("Courtois", 1, "Goalkeeper (GK)"),
+                ("Carvajal", 2, "Right Back (RB)"),
+                ("Rüdiger", 22, "Center Back (CB)"),
+                ("Militão", 3, "Center Back (CB)"),
+                ("Mendy", 23, "Left Back (LB)"),
+                ("Tchouaméni", 14, "Defensive Midfielder (CDM)"),
+                ("Valverde", 8, "Central Midfielder (CM)"),
+                ("Bellingham", 5, "Attacking Midfielder (CAM)"),
+                ("Rodrygo", 11, "Right Winger (RW)"),
+                ("Vinícius Jr", 7, "Left Winger (LW)"),
+                ("Mbappé", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "FC Barcelona",
+            "Barcelona",
+            (
+                ("Ter Stegen", 1, "Goalkeeper (GK)"),
+                ("Koundé", 23, "Right Back (RB)"),
+                ("Cubarsí", 2, "Center Back (CB)"),
+                ("Iñigo Martínez", 5, "Center Back (CB)"),
+                ("Balde", 3, "Left Back (LB)"),
+                ("Casadó", 17, "Defensive Midfielder (CDM)"),
+                ("Pedri", 8, "Central Midfielder (CM)"),
+                ("Dani Olmo", 20, "Attacking Midfielder (CAM)"),
+                ("Lamine Yamal", 19, "Right Winger (RW)"),
+                ("Raphinha", 11, "Left Winger (LW)"),
+                ("Lewandowski", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Atlético de Madrid",
+            "Madrid",
+            (
+                ("Oblak", 13, "Goalkeeper (GK)"),
+                ("Marcos Llorente", 14, "Right Back (RB)"),
+                ("Giménez", 2, "Center Back (CB)"),
+                ("Le Normand", 24, "Center Back (CB)"),
+                ("Javi Galán", 21, "Left Back (LB)"),
+                ("Koke", 6, "Defensive Midfielder (CDM)"),
+                ("De Paul", 5, "Central Midfielder (CM)"),
+                ("Griezmann", 7, "Attacking Midfielder (CAM)"),
+                ("Giuliano", 22, "Right Winger (RW)"),
+                ("Samuel Lino", 12, "Left Winger (LW)"),
+                ("Julián Álvarez", 19, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Athletic Club",
+            "Bilbao",
+            (
+                ("Unai Simón", 1, "Goalkeeper (GK)"),
+                ("De Marcos", 18, "Right Back (RB)"),
+                ("Vivian", 3, "Center Back (CB)"),
+                ("Paredes", 4, "Center Back (CB)"),
+                ("Yuri", 17, "Left Back (LB)"),
+                ("Ruiz de Galarreta", 16, "Defensive Midfielder (CDM)"),
+                ("Jauregizar", 23, "Central Midfielder (CM)"),
+                ("Sancet", 8, "Attacking Midfielder (CAM)"),
+                ("Iñaki Williams", 9, "Right Winger (RW)"),
+                ("Nico Williams", 10, "Left Winger (LW)"),
+                ("Guruzeta", 12, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Real Sociedad",
+            "San Sebastián",
+            (
+                ("Remiro", 1, "Goalkeeper (GK)"),
+                ("Aramburu", 19, "Right Back (RB)"),
+                ("Zubeldia", 5, "Center Back (CB)"),
+                ("Aguerd", 21, "Center Back (CB)"),
+                ("Aihen Muñoz", 3, "Left Back (LB)"),
+                ("Zubimendi", 4, "Defensive Midfielder (CDM)"),
+                ("Sucic", 24, "Central Midfielder (CM)"),
+                ("Brais Méndez", 23, "Attacking Midfielder (CAM)"),
+                ("Kubo", 14, "Right Winger (RW)"),
+                ("Barrenetxea", 7, "Left Winger (LW)"),
+                ("Oyarzabal", 10, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Real Betis",
+            "Sevilla",
+            (
+                ("Rui Silva", 1, "Goalkeeper (GK)"),
+                ("Sabaly", 23, "Right Back (RB)"),
+                ("Bartra", 5, "Center Back (CB)"),
+                ("Diego Llorente", 3, "Center Back (CB)"),
+                ("Perraud", 15, "Left Back (LB)"),
+                ("Johnny Cardoso", 4, "Defensive Midfielder (CDM)"),
+                ("Marc Roca", 21, "Central Midfielder (CM)"),
+                ("Isco", 22, "Attacking Midfielder (CAM)"),
+                ("Fornals", 18, "Right Winger (RW)"),
+                ("Abde", 10, "Left Winger (LW)"),
+                ("Vitor Roque", 8, "Striker (ST)"),
+            ),
+        ),
+    )
+    round_scores = (
+        ((2, 0), (1, 1), (0, 1)),
+        ((1, 0), (0, 0), (2, 1)),
+        ((2, 1), (1, 0), (1, 2)),
+    )
+
+    scheduled_results: list[tuple[int, int, int]] = []
+    with _connection(db_name) as connection:
+        team_ids = []
+        for name, city, players in teams:
+            cursor = connection.execute(
+                "INSERT INTO teams (name, city) VALUES (?, ?)", (name, city)
+            )
+            team_id = int(cursor.lastrowid)
+            team_ids.append(team_id)
+            connection.executemany(
+                """
+                INSERT INTO players (team_id, name, number, position)
+                VALUES (?, ?, ?, ?)
+                """,
+                [(team_id, player, number, position) for player, number, position in players],
+            )
+
+        rotation = list(team_ids)
+        for round_number in range(1, len(team_ids)):
+            for index in range(len(team_ids) // 2):
+                home_id = rotation[index]
+                away_id = rotation[len(team_ids) - 1 - index]
+                cursor = connection.execute(
+                    """
+                    INSERT INTO matches (round_number, home_team_id, away_team_id)
+                    VALUES (?, ?, ?)
+                    """,
+                    (round_number, home_id, away_id),
+                )
+                if round_number <= len(round_scores):
+                    home_goals, away_goals = round_scores[round_number - 1][index]
+                    scheduled_results.append(
+                        (int(cursor.lastrowid), home_goals, away_goals)
+                    )
+            rotation = [rotation[0], rotation[-1], *rotation[1:-1]]
+
+    for match_id, home_goals, away_goals in scheduled_results:
+        update_match_score(match_id, home_goals, away_goals, db_name)
+
+
 def delete_team(team_id: int, db_name: str = DEFAULT_DB_NAME) -> None:
     """Delete a team and its players."""
     try:

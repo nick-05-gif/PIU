@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QAbstractSpinBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -21,14 +22,15 @@ from league_manager.database import DEFAULT_DB_NAME
 
 
 class MatchesView(QWidget):
-    """Vista de calendario de jornadas y registro de resultados."""
+    """Round schedule and match score management screen."""
 
-    def __init__(self, db_name: str = DEFAULT_DB_NAME):
+    def __init__(self, db_name: str = DEFAULT_DB_NAME, is_admin: bool = False):
         super().__init__()
         self.db_name = db_name
-        self.is_admin = False
+        self.is_admin = is_admin
         self._saved_state: dict[int, tuple[bool, int, int]] = {}
         self._build_ui()
+        self.set_admin_mode(is_admin)
         self.refresh()
 
     def _notify(self, message: str, kind: str = "success"):
@@ -43,9 +45,9 @@ class MatchesView(QWidget):
 
         header_box = QVBoxLayout()
         header_box.setSpacing(2)
-        title = QLabel("Partidos y jornadas")
+        title = QLabel("Matches & Rounds")
         title.setObjectName("pageTitle")
-        subtitle = QLabel("Consulta los enfrentamientos por jornada o registra los marcadores oficiales.")
+        subtitle = QLabel("View fixtures by round or record official match scores.")
         subtitle.setObjectName("pageSubtitle")
         header_box.addWidget(title)
         header_box.addWidget(subtitle)
@@ -58,14 +60,14 @@ class MatchesView(QWidget):
         card_layout.setSpacing(14)
 
         controls = QHBoxLayout()
-        self.generate_btn = QPushButton("Generar calendario de liga")
+        self.generate_btn = QPushButton("Generate League Fixtures")
         self.generate_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.generate_btn.clicked.connect(self._generate_fixture)
         controls.addWidget(self.generate_btn)
 
         controls.addStretch()
 
-        round_lbl = QLabel("Filtrar por:")
+        round_lbl = QLabel("Filter by:")
         round_lbl.setStyleSheet("font-weight: 600; color: #475569;")
         controls.addWidget(round_lbl)
 
@@ -78,7 +80,7 @@ class MatchesView(QWidget):
 
         self.matches_table = QTableWidget(0, 6)
         self.matches_table.setHorizontalHeaderLabels(
-            ["Local", "Visitante", "Goles local", "Goles visitante", "Estado", "Acción"]
+            ["Home", "Away", "Home Goals", "Away Goals", "Status", "Action"]
         )
         self.matches_table.verticalHeader().setVisible(False)
         self.matches_table.setAlternatingRowColors(True)
@@ -111,7 +113,7 @@ class MatchesView(QWidget):
         self.round_selector.blockSignals(True)
         self.round_selector.clear()
         for round_num in rounds:
-            self.round_selector.addItem(f"Jornada {round_num}", round_num)
+            self.round_selector.addItem(f"Round {round_num}", round_num)
 
         if current_round in rounds:
             self.round_selector.setCurrentIndex(rounds.index(current_round))
@@ -142,12 +144,12 @@ class MatchesView(QWidget):
             home_name = (
                 match.get("home_team_name")
                 or match.get("home_team")
-                or teams_map.get(match.get("home_team_id"), "Local")
+                or teams_map.get(match.get("home_team_id"), "Home")
             )
             away_name = (
                 match.get("away_team_name")
                 or match.get("away_team")
-                or teams_map.get(match.get("away_team_id"), "Visitante")
+                or teams_map.get(match.get("away_team_id"), "Away")
             )
 
             home_item = QTableWidgetItem(home_name)
@@ -160,24 +162,30 @@ class MatchesView(QWidget):
             self.matches_table.setItem(row_idx, 0, home_item)
             self.matches_table.setItem(row_idx, 1, away_item)
 
+            home_spin = QSpinBox()
+            home_spin.setRange(0, 99)
+            home_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            home_spin.setSpecialValueText("-" if not is_played else "")
+            home_spin.setReadOnly(not self.is_admin)
+            if not self.is_admin:
+                home_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+            home_spin.setValue(saved_home)
+
+            away_spin = QSpinBox()
+            away_spin.setRange(0, 99)
+            away_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            away_spin.setSpecialValueText("-" if not is_played else "")
+            away_spin.setReadOnly(not self.is_admin)
+            if not self.is_admin:
+                away_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+            away_spin.setValue(saved_away)
+            self.matches_table.setCellWidget(row_idx, 2, home_spin)
+            self.matches_table.setCellWidget(row_idx, 3, away_spin)
+
+            save_btn = QPushButton()
+            save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            self._sync_save_button(save_btn, is_played, is_dirty=not is_played)
             if self.is_admin:
-                home_spin = QSpinBox()
-                home_spin.setRange(0, 99)
-                home_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                home_spin.setValue(saved_home)
-
-                away_spin = QSpinBox()
-                away_spin.setRange(0, 99)
-                away_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                away_spin.setValue(saved_away)
-
-                self.matches_table.setCellWidget(row_idx, 2, home_spin)
-                self.matches_table.setCellWidget(row_idx, 3, away_spin)
-
-                save_btn = QPushButton()
-                save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-                self._sync_save_button(save_btn, is_played, is_dirty=not is_played)
-
                 home_spin.valueChanged.connect(
                     lambda _val, m_id=match_id, r=row_idx: self._on_score_edited(m_id, r)
                 )
@@ -187,21 +195,7 @@ class MatchesView(QWidget):
                 save_btn.clicked.connect(
                     lambda checked=False, m_id=match_id, r=row_idx: self._save_score(m_id, r)
                 )
-                self.matches_table.setCellWidget(row_idx, 5, save_btn)
-            else:
-                h_text = str(saved_home) if is_played else "-"
-                a_text = str(saved_away) if is_played else "-"
-
-                h_item = QTableWidgetItem(h_text)
-                a_item = QTableWidgetItem(a_text)
-                h_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                a_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                if is_played:
-                    h_item.setFont(font)
-                    a_item.setFont(font)
-
-                self.matches_table.setItem(row_idx, 2, h_item)
-                self.matches_table.setItem(row_idx, 3, a_item)
+            self.matches_table.setCellWidget(row_idx, 5, save_btn)
 
             status_item = QTableWidgetItem()
             status_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -213,19 +207,19 @@ class MatchesView(QWidget):
         font.setBold(True)
         item.setFont(font)
         if is_played:
-            item.setText("● Finalizado")
+            item.setText("● Finished")
             item.setForeground(QColor("#15803d"))
         else:
-            item.setText("○ Pendiente")
+            item.setText("○ Pending")
             item.setForeground(QColor("#b45309"))
 
     def _sync_save_button(self, btn: QPushButton, is_played: bool, is_dirty: bool):
         if is_played and not is_dirty:
-            btn.setText("Guardado ✓")
+            btn.setText("Saved ✓")
             btn.setEnabled(False)
             btn.setProperty("saved", "true")
         else:
-            btn.setText("Guardar resultado")
+            btn.setText("Save Result")
             btn.setEnabled(True)
             btn.setProperty("saved", "false")
 
@@ -256,7 +250,7 @@ class MatchesView(QWidget):
         try:
             models.update_match_score(match_id, h_val, a_val, self.db_name)
         except ValueError as exc:
-            QMessageBox.warning(self, "Error al guardar", str(exc))
+            QMessageBox.warning(self, "Save Error", str(exc))
             return
 
         self._saved_state[match_id] = (True, h_val, a_val)
@@ -270,15 +264,15 @@ class MatchesView(QWidget):
 
         home_name = self.matches_table.item(row, 0).text()
         away_name = self.matches_table.item(row, 1).text()
-        self._notify(f"Resultado actualizado: {home_name} {h_val} - {a_val} {away_name}", "success")
+        self._notify(f"Score updated: {home_name} {h_val} - {a_val} {away_name}", "success")
 
     def _generate_fixture(self):
         teams = models.get_all_teams(self.db_name)
         if len(teams) < 2:
             QMessageBox.warning(
                 self,
-                "Equipos insuficientes",
-                "Necesitas al menos 2 equipos inscritos para generar un calendario.",
+                "Not Enough Teams",
+                "At least 2 registered teams are required to generate a schedule.",
             )
             return
 
@@ -286,8 +280,11 @@ class MatchesView(QWidget):
         if existing:
             reply = QMessageBox.question(
                 self,
-                "Calendario existente",
-                "Ya hay partidos creados. ¿Quieres borrar el calendario actual y generar uno nuevo?",
+                "Existing Schedule",
+                (
+                    "Matches already exist. Do you want to delete the current "
+                    "schedule and generate a new one?"
+                ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
             if reply != QMessageBox.StandardButton.Yes:
@@ -295,7 +292,7 @@ class MatchesView(QWidget):
             try:
                 models.delete_all_matches(self.db_name)
             except Exception as exc:
-                QMessageBox.warning(self, "Error", f"No se pudo reiniciar el calendario: {exc}")
+                QMessageBox.warning(self, "Error", f"Could not reset the schedule: {exc}")
                 return
 
         team_ids = [team["id"] for team in teams]
@@ -316,4 +313,4 @@ class MatchesView(QWidget):
             rotation = [rotation[0]] + [rotation[-1]] + rotation[1:-1]
 
         self.refresh()
-        self._notify(f"Calendario generado ({num_rounds} jornadas)", "success")
+        self._notify(f"Schedule generated ({num_rounds} rounds)", "success")

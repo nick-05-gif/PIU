@@ -24,7 +24,7 @@ from league_manager.database import DEFAULT_DB_NAME
 
 
 class StandingsView(QWidget):
-    """Vista de clasificación en tiempo real y exportación de datos."""
+    """Live league standings and data export screen."""
 
     def __init__(self, db_name: str = DEFAULT_DB_NAME):
         super().__init__()
@@ -46,9 +46,9 @@ class StandingsView(QWidget):
         header_row = QHBoxLayout()
         header_box = QVBoxLayout()
         header_box.setSpacing(2)
-        title = QLabel("Clasificación general")
+        title = QLabel("League Standings")
         title.setObjectName("pageTitle")
-        subtitle = QLabel("Tabla actualizada automáticamente según puntos, diferencia de goles y goles a favor.")
+        subtitle = QLabel("Standings update automatically by points, goal difference, and goals scored.")
         subtitle.setObjectName("pageSubtitle")
         header_box.addWidget(title)
         header_box.addWidget(subtitle)
@@ -56,7 +56,7 @@ class StandingsView(QWidget):
 
         header_row.addStretch()
 
-        self.export_btn = QPushButton("Exportar tabla")
+        self.export_btn = QPushButton("Export Standings")
         self.export_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.export_btn.clicked.connect(self._export_standings)
         header_row.addWidget(self.export_btn)
@@ -70,7 +70,7 @@ class StandingsView(QWidget):
 
         self.table = QTableWidget(0, 10)
         self.table.setHorizontalHeaderLabels(
-            ["Pos", "Equipo", "PJ", "PG", "PE", "PP", "GF", "GC", "DG", "PTS"]
+            ["Pos", "Team", "MP", "W", "D", "L", "GF", "GA", "GD", "PTS"]
         )
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
@@ -96,7 +96,7 @@ class StandingsView(QWidget):
             self.table.setRowHeight(idx, 42)
 
             team_name = row.get("team_name") or row.get("name", "")
-            pos_label = "1 · Líder" if pos == 1 else str(pos)
+            pos_label = "1 · Leader" if pos == 1 else str(pos)
 
             values = [
                 pos_label,
@@ -129,13 +129,15 @@ class StandingsView(QWidget):
 
     def _export_standings(self):
         if not self.standings:
-            QMessageBox.information(self, "Tabla vacía", "No hay datos en la clasificación para exportar.")
+            QMessageBox.information(
+                self, "Empty Table", "There are no standings to export."
+            )
             return
 
         file_path, selected_filter = QFileDialog.getSaveFileName(
             self,
-            "Exportar clasificación",
-            "clasificacion.csv",
+            "Export Standings",
+            "standings.csv",
             "CSV (*.csv);;JSON (*.json)",
         )
         if not file_path:
@@ -152,25 +154,25 @@ class StandingsView(QWidget):
                     path = path.with_suffix(".csv")
                 self._write_csv(path)
         except OSError as exc:
-            QMessageBox.warning(self, "Error al exportar", str(exc))
+            QMessageBox.warning(self, "Export Error", str(exc))
             return
 
-        self._notify(f"Exportado correctamente: {path.name}", "success")
+        self._notify(f"Exported successfully: {path.name}", "success")
 
     def _rows_for_export(self):
         exported = []
         for idx, row in enumerate(self.standings, start=1):
             exported.append(
                 {
-                    "Posicion": idx,
-                    "Equipo": row.get("team_name") or row.get("name", ""),
-                    "PJ": row["PJ"],
-                    "PG": row["PG"],
-                    "PE": row["PE"],
-                    "PP": row["PP"],
+                    "Position": idx,
+                    "Team": row.get("team_name") or row.get("name", ""),
+                    "MP": row["PJ"],
+                    "W": row["PG"],
+                    "D": row["PE"],
+                    "L": row["PP"],
                     "GF": row["GF"],
-                    "GC": row["GC"],
-                    "DG": row["DG"],
+                    "GA": row["GC"],
+                    "GD": row["DG"],
                     "PTS": row["PTS"],
                 }
             )
@@ -182,7 +184,7 @@ class StandingsView(QWidget):
 
     def _write_csv(self, path: Path):
         rows = self._rows_for_export()
-        fieldnames = ["Posicion", "Equipo", "PJ", "PG", "PE", "PP", "GF", "GC", "DG", "PTS"]
+        fieldnames = ["Position", "Team", "MP", "W", "D", "L", "GF", "GA", "GD", "PTS"]
         with path.open("w", encoding="utf-8-sig", newline="") as file:
             writer = csv.DictWriter(file, fieldnames=fieldnames)
             writer.writeheader()

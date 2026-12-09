@@ -20,52 +20,58 @@ from PySide6.QtWidgets import (
 )
 
 from .. import models
+from ..database import DEFAULT_DB_NAME
 
 
 class TeamsView(QWidget):
     """Manage teams and the players assigned to the selected team."""
 
     def __init__(
-        self, db_name: str = "league_manager.db", parent: QWidget | None = None
+        self,
+        db_name: str = DEFAULT_DB_NAME,
+        parent: QWidget | None = None,
+        is_admin: bool = False,
     ) -> None:
         super().__init__(parent)
         self.db_name = db_name
+        self.is_admin = is_admin
         self.selected_team_id: int | None = None
 
         self.team_name_input = QLineEdit()
-        self.team_name_input.setPlaceholderText("Nombre del equipo")
+        self.team_name_input.setPlaceholderText("Team name")
         self.team_city_input = QLineEdit()
-        self.team_city_input.setPlaceholderText("Ciudad")
+        self.team_city_input.setPlaceholderText("City")
         self.player_name_input = QLineEdit()
-        self.player_name_input.setPlaceholderText("Nombre del jugador")
+        self.player_name_input.setPlaceholderText("Player name")
         self.player_number_input = QSpinBox()
         self.player_number_input.setRange(0, 99)
-        self.player_number_input.setSpecialValueText("Sin dorsal")
+        self.player_number_input.setSpecialValueText("No number")
         self.player_position_input = QComboBox()
         self.player_position_input.addItems(
             [
-                "Portero (POR)",
-                "Defensa Central (DFC)",
-                "Lateral Derecho (LD)",
-                "Lateral Izquierdo (LI)",
-                "Mediocentro Defensivo (MCD)",
-                "Mediocentro (MC)",
-                "Mediapunta (MCO)",
-                "Extremo Derecho (ED)",
-                "Extremo Izquierdo (EI)",
-                "Delantero Centro (DC)",
+                "Goalkeeper (GK)",
+                "Center Back (CB)",
+                "Right Back (RB)",
+                "Left Back (LB)",
+                "Defensive Midfielder (CDM)",
+                "Central Midfielder (CM)",
+                "Attacking Midfielder (CAM)",
+                "Right Winger (RW)",
+                "Left Winger (LW)",
+                "Striker (ST)",
             ]
         )
 
-        self.teams_table = self._create_table(["ID", "Nombre", "Ciudad"])
-        self.players_table = self._create_table(["ID", "Nombre", "Dorsal", "Posición"])
+        self.teams_table = self._create_table(["ID", "Name", "City"])
+        self.players_table = self._create_table(["ID", "Name", "Number", "Position"])
 
         self._build_ui()
+        self.set_admin_mode(is_admin)
         self._load_teams()
 
     def _build_ui(self) -> None:
         main_layout = QVBoxLayout(self)
-        title = QLabel("Equipos y jugadores")
+        title = QLabel("Teams & Players")
         title.setObjectName("pageTitle")
         main_layout.addWidget(title)
 
@@ -87,50 +93,61 @@ class TeamsView(QWidget):
         return table
 
     def _build_teams_section(self) -> QGroupBox:
-        section = QGroupBox("Equipos")
+        section = QGroupBox("Teams")
         layout = QVBoxLayout(section)
-        form = QFormLayout()
-        form.addRow("Nombre:", self.team_name_input)
-        form.addRow("Ciudad:", self.team_city_input)
-        add_button = QPushButton("Añadir equipo")
-        add_button.clicked.connect(self._add_team)
-        form.addRow(add_button)
-        layout.addLayout(form)
+        self.teams_form = QWidget()
+        form = QFormLayout(self.teams_form)
+        form.addRow("Name:", self.team_name_input)
+        form.addRow("City:", self.team_city_input)
+        self.add_team_button = QPushButton("Add Team")
+        self.add_team_button.clicked.connect(self._add_team)
+        form.addRow(self.add_team_button)
+        layout.addWidget(self.teams_form)
         layout.addWidget(self.teams_table)
 
-        delete_button = QPushButton("Eliminar equipo seleccionado")
-        delete_button.clicked.connect(self._delete_team)
-        layout.addWidget(delete_button)
+        self.delete_team_button = QPushButton("Delete Selected Team")
+        self.delete_team_button.clicked.connect(self._delete_team)
+        layout.addWidget(self.delete_team_button)
         self.teams_table.itemSelectionChanged.connect(self._team_selected)
         return section
 
     def _build_players_section(self) -> QGroupBox:
-        section = QGroupBox("Jugadores del equipo seleccionado")
+        section = QGroupBox("Players on Selected Team")
         layout = QVBoxLayout(section)
-        self.selected_team_label = QLabel("Selecciona un equipo para ver sus jugadores.")
+        self.selected_team_label = QLabel("Select a team to view its players.")
         self.selected_team_label.setObjectName("selectionHint")
         layout.addWidget(self.selected_team_label)
 
-        form = QFormLayout()
-        form.addRow("Nombre:", self.player_name_input)
-        form.addRow("Dorsal:", self.player_number_input)
-        form.addRow("Posición:", self.player_position_input)
-        add_button = QPushButton("Añadir jugador")
-        add_button.clicked.connect(self._add_player)
-        form.addRow(add_button)
-        layout.addLayout(form)
+        self.players_form = QWidget()
+        form = QFormLayout(self.players_form)
+        form.addRow("Name:", self.player_name_input)
+        form.addRow("Number:", self.player_number_input)
+        form.addRow("Position:", self.player_position_input)
+        self.add_player_button = QPushButton("Add Player")
+        self.add_player_button.clicked.connect(self._add_player)
+        form.addRow(self.add_player_button)
+        layout.addWidget(self.players_form)
         layout.addWidget(self.players_table)
 
-        delete_button = QPushButton("Eliminar jugador seleccionado")
-        delete_button.clicked.connect(self._delete_player)
-        layout.addWidget(delete_button)
+        self.delete_player_button = QPushButton("Delete Selected Player")
+        self.delete_player_button.clicked.connect(self._delete_player)
+        layout.addWidget(self.delete_player_button)
         return section
+
+    def set_admin_mode(self, is_admin: bool) -> None:
+        self.is_admin = is_admin
+        self.teams_form.setVisible(is_admin)
+        self.add_team_button.setVisible(is_admin)
+        self.delete_team_button.setVisible(is_admin)
+        self.players_form.setVisible(is_admin)
+        self.add_player_button.setVisible(is_admin)
+        self.delete_player_button.setVisible(is_admin)
 
     def _load_teams(self) -> None:
         try:
             teams = models.get_all_teams(self.db_name)
         except Exception as error:
-            self._show_error(f"No se pudieron cargar los equipos: {error}")
+            self._show_error(f"Could not load teams: {error}")
             return
         self.teams_table.setRowCount(0)
         for team in teams:
@@ -142,12 +159,12 @@ class TeamsView(QWidget):
         row = self.teams_table.currentRow()
         if row < 0:
             self.selected_team_id = None
-            self.selected_team_label.setText("Selecciona un equipo para ver sus jugadores.")
+            self.selected_team_label.setText("Select a team to view its players.")
             self.players_table.setRowCount(0)
             return
         self.selected_team_id = int(self.teams_table.item(row, 0).text())
         team_name = self.teams_table.item(row, 1).text()
-        self.selected_team_label.setText(f"Jugadores de {team_name}")
+        self.selected_team_label.setText(f"Players on {team_name}")
         self._load_players()
 
     def _load_players(self) -> None:
@@ -157,7 +174,7 @@ class TeamsView(QWidget):
         try:
             players = models.get_players_by_team(self.selected_team_id, self.db_name)
         except Exception as error:
-            self._show_error(f"No se pudieron cargar los jugadores: {error}")
+            self._show_error(f"Could not load players: {error}")
             return
         self.players_table.setRowCount(0)
         for player in players:
@@ -166,8 +183,30 @@ class TeamsView(QWidget):
             self._set_row(
                 self.players_table,
                 row,
-                [player["id"], player["name"], player["number"] or "", player["position"] or ""],
+                [
+                    player["id"],
+                    player["name"],
+                    player["number"] or "",
+                    self._english_position(player["position"]),
+                ],
             )
+
+    @staticmethod
+    def _english_position(position: str | None) -> str:
+        legacy_positions = {
+            "portero (por)": "Goalkeeper (GK)",
+            "defensa central (dfc)": "Center Back (CB)",
+            "lateral derecho (ld)": "Right Back (RB)",
+            "lateral izquierdo (li)": "Left Back (LB)",
+            "mediocentro defensivo (mcd)": "Defensive Midfielder (CDM)",
+            "mediocentro (mc)": "Central Midfielder (CM)",
+            "mediapunta (mco)": "Attacking Midfielder (CAM)",
+            "extremo derecho (ed)": "Right Winger (RW)",
+            "extremo izquierdo (ei)": "Left Winger (LW)",
+            "delantero centro (dc)": "Striker (ST)",
+        }
+        value = position or ""
+        return legacy_positions.get(value.casefold(), value)
 
     @staticmethod
     def _set_row(table: QTableWidget, row: int, values: list[Any]) -> None:
@@ -181,15 +220,15 @@ class TeamsView(QWidget):
         name = self.team_name_input.text().strip()
         city = self.team_city_input.text().strip()
         if not name:
-            self._show_error("Escribe el nombre del equipo.")
+            self._show_error("Enter a team name.")
             return
         try:
             models.add_team(name, city or None, self.db_name)
         except ValueError:
-            self._show_error("El nombre del equipo ya existe o no es válido.")
+            self._show_error("The team name already exists or is invalid.")
             return
         except Exception as error:
-            self._show_error(f"No se pudo añadir el equipo: {error}")
+            self._show_error(f"Could not add team: {error}")
             return
         self.team_name_input.clear()
         self.team_city_input.clear()
@@ -198,7 +237,7 @@ class TeamsView(QWidget):
     def _delete_team(self) -> None:
         row = self.teams_table.currentRow()
         if row < 0:
-            self._show_error("Selecciona un equipo primero.")
+            self._show_error("Select a team first.")
             return
         team_id = int(self.teams_table.item(row, 0).text())
         try:
@@ -207,7 +246,7 @@ class TeamsView(QWidget):
             self._show_error(str(error))
             return
         except Exception as error:
-            self._show_error(f"No se pudo eliminar el equipo: {error}")
+            self._show_error(f"Could not delete team: {error}")
             return
         self.selected_team_id = None
         self._load_teams()
@@ -215,11 +254,11 @@ class TeamsView(QWidget):
 
     def _add_player(self) -> None:
         if self.selected_team_id is None:
-            self._show_error("Selecciona un equipo primero.")
+            self._show_error("Select a team first.")
             return
         name = self.player_name_input.text().strip()
         if not name:
-            self._show_error("Escribe el nombre del jugador.")
+            self._show_error("Enter a player name.")
             return
         number = self.player_number_input.value() or None
         position = self.player_position_input.currentText()
@@ -231,7 +270,7 @@ class TeamsView(QWidget):
             self._show_error(str(error))
             return
         except Exception as error:
-            self._show_error(f"No se pudo añadir el jugador: {error}")
+            self._show_error(f"Could not add player: {error}")
             return
         self.player_name_input.clear()
         self.player_number_input.setValue(0)
@@ -241,7 +280,7 @@ class TeamsView(QWidget):
     def _delete_player(self) -> None:
         row = self.players_table.currentRow()
         if row < 0:
-            self._show_error("Selecciona un jugador primero.")
+            self._show_error("Select a player first.")
             return
         player_id = int(self.players_table.item(row, 0).text())
         try:
@@ -250,7 +289,7 @@ class TeamsView(QWidget):
             self._show_error(str(error))
             return
         except Exception as error:
-            self._show_error(f"No se pudo eliminar el jugador: {error}")
+            self._show_error(f"Could not delete player: {error}")
             return
         self._load_players()
 

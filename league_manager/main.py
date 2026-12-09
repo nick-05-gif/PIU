@@ -5,15 +5,21 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from .database import init_db
+from .models import seed_initial_data
+from .views.login_dialog import LoginDialog
 from .views.main_window import MainWindow
 
 
 def main() -> int:
     connection = init_db()
     connection.close()
+    seed_initial_data()
     application = QApplication(sys.argv)
     application.setApplicationName("Amateur League Manager")
-    window = MainWindow()
+    login_dialog = LoginDialog()
+    if not login_dialog.exec():
+        return 0
+    window = MainWindow(is_admin=login_dialog.is_admin)
     window.show()
     return application.exec()
 
