@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -215,6 +216,22 @@ def assign_players_to_formation(
         )
         lineup.append(LineupEntry(slot, player))
         available.pop(index)
+
+    def fallback_order(player: dict[str, Any]) -> tuple[int | float, str]:
+        try:
+            number = int(player.get("number"))
+        except (TypeError, ValueError):
+            number = float("inf")
+        return number, str(player.get("name") or "").casefold()
+
+    fallback_players = sorted(
+        (player for player, _role in available),
+        key=fallback_order,
+    )
+    for index, entry in enumerate(lineup):
+        if entry.player is None and fallback_players:
+            lineup[index] = LineupEntry(entry.slot, fallback_players.pop(0))
+
     return lineup
 
 
@@ -427,11 +444,21 @@ class PitchView(QWidget):
         super().__init__(parent)
         self.db_name = db_name
         self._players: list[dict[str, Any]] = []
+        self._lineup: list[LineupEntry] = []
+        self._has_custom_subs = False
         self.team_selector = QComboBox()
         self.formation_selector = QComboBox()
         self.formation_selector.addItems(list(_FORMATIONS))
         self.formation_selector.currentTextChanged.connect(self._formation_changed)
         self.team_selector.currentIndexChanged.connect(self._load_selected_team)
+        self.bench_selector = QComboBox()
+        self.bench_selector.setMaxVisibleItems(12)
+        self.starter_selector = QComboBox()
+        self.starter_selector.setMaxVisibleItems(12)
+        self.swap_button = QPushButton("Swap Player")
+        self.swap_button.clicked.connect(self._swap_player)
+        self.reset_lineup_button = QPushButton("Reset Lineup")
+        self.reset_lineup_button.clicked.connect(self._reset_lineup)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 22, 28, 24)
@@ -448,6 +475,17 @@ class PitchView(QWidget):
         controls.addLayout(form)
         controls.addStretch()
         layout.addLayout(controls)
+
+        substitution_controls = QHBoxLayout()
+        substitution_form = QFormLayout()
+        substitution_form.addRow("Substitute (Bench):", self.bench_selector)
+        substitution_form.addRow("Replace Starter:", self.starter_selector)
+        substitution_controls.addLayout(substitution_form, 1)
+        substitution_actions = QVBoxLayout()
+        substitution_actions.addWidget(self.swap_button)
+        substitution_actions.addWidget(self.reset_lineup_button)
+        substitution_controls.addLayout(substitution_actions)
+        layout.addLayout(substitution_controls)
 
         self.lineup_summary = QLabel("Starting XI Lineup (4-3-3)")
         self.lineup_summary.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -503,6 +541,93 @@ class PitchView(QWidget):
     def _formation_changed(self, formation: str) -> None:
         if formation not in _FORMATIONS:
             return
-        self.lineup_summary.setText(f"Starting XI Lineup ({formation})")
-        lineup = assign_players_to_formation(self._players, formation)
-        self.canvas.set_lineup(formation, lineup)
+        self._lineup = assign_players_to_formation(self._players, formation)
+        self._has_custom_subs = False
+        self._refresh_lineup_display()
+
+    def _swap_player(self) -> None:
+        bench_player_id = self.bench_selector.currentData()
+        starter_index = self.starter_selector.currentData()
+        if not isinstance(bench_player_id, int) or not isinstance(starter_index, int):
+            return
+        if not 0 <= starter_index < len(self._lineup):
+            return
+
+        bench_player = next(
+            (
+                player
+                for player in self._players
+                if player.get("id") == bench_player_id
+            ),
+            None,
+        )
+        starter = self._lineup[starter_index]
+        if bench_player is None:
+            return
+
+        self._lineup[starter_index] = LineupEntry(starter.slot, bench_player)
+        self._has_custom_subs = True
+        self._refresh_lineup_display()
+
+    def _reset_lineup(self) -> None:
+        self._formation_changed(self.formation_selector.currentText())
+
+    def _refresh_lineup_display(self) -> None:
+        formation = self.formation_selector.currentText()
+        custom_suffix = " • Custom Subs" if self._has_custom_subs else ""
+        self.lineup_summary.setText(
+            f"Starting XI Lineup ({formation}){custom_suffix}"
+        )
+        self.canvas.set_lineup(formation, self._lineup)
+        self._refresh_substitution_controls()
+
+    def _refresh_substitution_controls(self) -> None:
+        self.bench_selector.clear()
+        self.starter_selector.clear()
+
+        starters = list(enumerate(self._lineup))
+        starter_ids = {
+            entry.player["id"]
+            for _, entry in starters
+            if entry.player is not None
+        }
+        bench_players = (
+            [
+                player
+                for player in self._players
+                if player["id"] not in starter_ids
+            ]
+            if len(self._players) > 11
+            else []
+        )
+
+        if bench_players:
+            for player in bench_players:
+                position = str(player.get("position") or "Unknown Position")
+                self.bench_selector.addItem(
+                    self._player_option_text(player, position),
+                    player["id"],
+                )
+        else:
+            self.bench_selector.addItem("No substitutes available", None)
+
+        for index, entry in starters:
+            if entry.player is None:
+                self.starter_selector.addItem(
+                    f"Vacant Slot ({entry.slot.role})",
+                    index,
+                )
+            else:
+                self.starter_selector.addItem(
+                    self._player_option_text(entry.player, entry.slot.role),
+                    index,
+                )
+
+        self.swap_button.setEnabled(bool(bench_players and starters))
+
+    @staticmethod
+    def _player_option_text(player: dict[str, Any], detail: str) -> str:
+        number = player.get("number")
+        number_text = str(number) if number is not None else "-"
+        name = str(player.get("name") or "Player")
+        return f"#{number_text} - {name} ({detail})"

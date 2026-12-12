@@ -212,24 +212,278 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Suso", 10, "Right Winger (RW)"),
             ),
         ),
+        (
+            "Girona FC",
+            "Girona",
+            (
+                ("Gazzaniga", 13, "Goalkeeper (GK)"),
+                ("Arnau Martínez", 4, "Right Back (RB)"),
+                ("David López", 5, "Center Back (CB)"),
+                ("Krejci", 18, "Center Back (CB)"),
+                ("Miguel Gutiérrez", 3, "Left Back (LB)"),
+                ("Oriol Romeu", 14, "Defensive Midfielder (CDM)"),
+                ("Yangel Herrera", 21, "Central Midfielder (CM)"),
+                ("Iván Martín", 23, "Attacking Midfielder (CAM)"),
+                ("Tsygankov", 8, "Right Winger (RW)"),
+                ("Bryan Gil", 20, "Left Winger (LW)"),
+                ("Abel Ruiz", 9, "Striker (ST)"),
+                ("Pau López", 25, "Goalkeeper (GK)"),
+                ("Van de Beek", 6, "Central Midfielder (CM)"),
+                ("Stuani", 7, "Striker (ST)"),
+            ),
+        ),
+        (
+            "RCD Mallorca",
+            "Palma",
+            (
+                ("Greif", 1, "Goalkeeper (GK)"),
+                ("Maffeo", 23, "Right Back (RB)"),
+                ("Valjent", 24, "Center Back (CB)"),
+                ("Raíllo", 21, "Center Back (CB)"),
+                ("Mojica", 22, "Left Back (LB)"),
+                ("Samú Costa", 12, "Defensive Midfielder (CDM)"),
+                ("Morlanes", 8, "Central Midfielder (CM)"),
+                ("Dani Rodríguez", 14, "Attacking Midfielder (CAM)"),
+                ("Robert Navarro", 27, "Right Winger (RW)"),
+                ("Darder", 10, "Left Winger (LW)"),
+                ("Muriqi", 7, "Striker (ST)"),
+                ("Leo Román", 13, "Goalkeeper (GK)"),
+                ("Mascarell", 5, "Defensive Midfielder (CDM)"),
+                ("Larin", 17, "Striker (ST)"),
+            ),
+        ),
+        (
+            "CA Osasuna",
+            "Pamplona",
+            (
+                ("Sergio Herrera", 1, "Goalkeeper (GK)"),
+                ("Areso", 12, "Right Back (RB)"),
+                ("Catena", 24, "Center Back (CB)"),
+                ("Boyomo", 22, "Center Back (CB)"),
+                ("Juan Cruz", 3, "Left Back (LB)"),
+                ("Torró", 6, "Defensive Midfielder (CDM)"),
+                ("Moncayola", 7, "Central Midfielder (CM)"),
+                ("Aimar Oroz", 10, "Attacking Midfielder (CAM)"),
+                ("Rubén García", 14, "Right Winger (RW)"),
+                ("Bryan Zaragoza", 19, "Left Winger (LW)"),
+                ("Budimir", 17, "Striker (ST)"),
+                ("Aitor Fernández", 13, "Goalkeeper (GK)"),
+                ("Ibáñez", 8, "Central Midfielder (CM)"),
+                ("Raúl García", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "RC Celta de Vigo",
+            "Vigo",
+            (
+                ("Guaita", 13, "Goalkeeper (GK)"),
+                ("Mingueza", 3, "Right Back (RB)"),
+                ("Starfelt", 2, "Center Back (CB)"),
+                ("Marcos Alonso", 20, "Center Back (CB)"),
+                ("Hugo Álvarez", 30, "Left Back (LB)"),
+                ("Beltrán", 8, "Defensive Midfielder (CDM)"),
+                ("Moriba", 6, "Central Midfielder (CM)"),
+                ("Iago Aspas", 10, "Attacking Midfielder (CAM)"),
+                ("Bamba", 17, "Right Winger (RW)"),
+                ("Swedberg", 19, "Left Winger (LW)"),
+                ("Borja Iglesias", 7, "Striker (ST)"),
+                ("Iván Villar", 1, "Goalkeeper (GK)"),
+                ("Sotelo", 4, "Central Midfielder (CM)"),
+                ("Douvikas", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Rayo Vallecano",
+            "Madrid",
+            (
+                ("Batalla", 13, "Goalkeeper (GK)"),
+                ("Ratiu", 2, "Right Back (RB)"),
+                ("Lejeune", 24, "Center Back (CB)"),
+                ("Mumin", 16, "Center Back (CB)"),
+                ("Pep Chavarría", 3, "Left Back (LB)"),
+                ("Óscar Valentín", 23, "Defensive Midfielder (CDM)"),
+                ("Unai López", 17, "Central Midfielder (CM)"),
+                ("Isi Palazón", 7, "Attacking Midfielder (CAM)"),
+                ("De Frutos", 19, "Right Winger (RW)"),
+                ("Álvaro García", 18, "Left Winger (LW)"),
+                ("Camello", 14, "Striker (ST)"),
+                ("Cárdenas", 1, "Goalkeeper (GK)"),
+                ("Pathé Ciss", 6, "Defensive Midfielder (CDM)"),
+                ("Embarba", 21, "Right Winger (RW)"),
+            ),
+        ),
+        (
+            "Deportivo Alavés",
+            "Vitoria-Gasteiz",
+            (
+                ("Sivera", 1, "Goalkeeper (GK)"),
+                ("Tenaglia", 14, "Right Back (RB)"),
+                ("Abqar", 5, "Center Back (CB)"),
+                ("Sedlar", 4, "Center Back (CB)"),
+                ("Manu Sánchez", 3, "Left Back (LB)"),
+                ("Antonio Blanco", 8, "Defensive Midfielder (CDM)"),
+                ("Guevara", 6, "Central Midfielder (CM)"),
+                ("Guridi", 18, "Attacking Midfielder (CAM)"),
+                ("Carlos Vicente", 7, "Right Winger (RW)"),
+                ("Conechny", 11, "Left Winger (LW)"),
+                ("Kike García", 17, "Striker (ST)"),
+                ("Owono", 13, "Goalkeeper (GK)"),
+                ("Jordán", 24, "Central Midfielder (CM)"),
+                ("Toni Martínez", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "UD Las Palmas",
+            "Las Palmas",
+            (
+                ("Cillessen", 1, "Goalkeeper (GK)"),
+                ("Viti", 18, "Right Back (RB)"),
+                ("Álex Suárez", 4, "Center Back (CB)"),
+                ("McKenna", 15, "Center Back (CB)"),
+                ("Mika Mármol", 3, "Left Back (LB)"),
+                ("Essugo", 29, "Defensive Midfielder (CDM)"),
+                ("Kirian", 20, "Central Midfielder (CM)"),
+                ("Moleiro", 10, "Attacking Midfielder (CAM)"),
+                ("Sandro", 19, "Right Winger (RW)"),
+                ("Januzaj", 24, "Left Winger (LW)"),
+                ("Fábio Silva", 37, "Striker (ST)"),
+                ("Horkas", 13, "Goalkeeper (GK)"),
+                ("Javi Muñoz", 5, "Central Midfielder (CM)"),
+                ("McBurnie", 16, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Valencia CF",
+            "Valencia",
+            (
+                ("Mamardashvili", 25, "Goalkeeper (GK)"),
+                ("Foulquier", 20, "Right Back (RB)"),
+                ("Mosquera", 3, "Center Back (CB)"),
+                ("Tárrega", 15, "Center Back (CB)"),
+                ("Gayà", 14, "Left Back (LB)"),
+                ("Pepelu", 18, "Defensive Midfielder (CDM)"),
+                ("Barrenechea", 5, "Central Midfielder (CM)"),
+                ("Javi Guerra", 8, "Attacking Midfielder (CAM)"),
+                ("Diego López", 16, "Right Winger (RW)"),
+                ("Luis Rioja", 22, "Left Winger (LW)"),
+                ("Hugo Duro", 9, "Striker (ST)"),
+                ("Dimitrievski", 13, "Goalkeeper (GK)"),
+                ("André Almeida", 10, "Attacking Midfielder (CAM)"),
+                ("Dani Gómez", 19, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Getafe CF",
+            "Getafe",
+            (
+                ("David Soria", 13, "Goalkeeper (GK)"),
+                ("Iglesias", 21, "Right Back (RB)"),
+                ("Djené", 2, "Center Back (CB)"),
+                ("Alderete", 15, "Center Back (CB)"),
+                ("Diego Rico", 16, "Left Back (LB)"),
+                ("Luis Milla", 5, "Defensive Midfielder (CDM)"),
+                ("Arambarri", 8, "Central Midfielder (CM)"),
+                ("Uche", 6, "Attacking Midfielder (CAM)"),
+                ("Carles Pérez", 17, "Right Winger (RW)"),
+                ("Sola", 7, "Left Winger (LW)"),
+                ("Borja Mayoral", 9, "Striker (ST)"),
+                ("Letácek", 1, "Goalkeeper (GK)"),
+                ("Yellu", 20, "Central Midfielder (CM)"),
+                ("Bertug", 19, "Striker (ST)"),
+            ),
+        ),
+        (
+            "RCD Espanyol",
+            "Barcelona",
+            (
+                ("Joan García", 1, "Goalkeeper (GK)"),
+                ("Omar El Hilali", 23, "Right Back (RB)"),
+                ("Kumbulla", 4, "Center Back (CB)"),
+                ("Cabrera", 6, "Center Back (CB)"),
+                ("Carlos Romero", 22, "Left Back (LB)"),
+                ("Kral", 20, "Defensive Midfielder (CDM)"),
+                ("Pol Lozano", 10, "Central Midfielder (CM)"),
+                ("Aguado", 18, "Attacking Midfielder (CAM)"),
+                ("Jofre", 17, "Right Winger (RW)"),
+                ("Puado", 7, "Left Winger (LW)"),
+                ("Veliz", 9, "Striker (ST)"),
+                ("Pacheco", 13, "Goalkeeper (GK)"),
+                ("Gragera", 15, "Defensive Midfielder (CDM)"),
+                ("Cheddira", 16, "Striker (ST)"),
+            ),
+        ),
+        (
+            "CD Leganés",
+            "Leganés",
+            (
+                ("Dmitrovic", 13, "Goalkeeper (GK)"),
+                ("Rosier", 12, "Right Back (RB)"),
+                ("Sergio González", 6, "Center Back (CB)"),
+                ("Nastasic", 22, "Center Back (CB)"),
+                ("Javi Hernández", 20, "Left Back (LB)"),
+                ("Tapia", 5, "Defensive Midfielder (CDM)"),
+                ("Neyou", 17, "Central Midfielder (CM)"),
+                ("Óscar Rodríguez", 7, "Attacking Midfielder (CAM)"),
+                ("Juan Cruz", 11, "Right Winger (RW)"),
+                ("Dani Raba", 10, "Left Winger (LW)"),
+                ("Haller", 18, "Striker (ST)"),
+                ("Juan Soriano", 1, "Goalkeeper (GK)"),
+                ("Cissé", 8, "Central Midfielder (CM)"),
+                ("Miguel de la Fuente", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Real Valladolid CF",
+            "Valladolid",
+            (
+                ("Hein", 13, "Goalkeeper (GK)"),
+                ("Luis Pérez", 2, "Right Back (RB)"),
+                ("Javi Sánchez", 5, "Center Back (CB)"),
+                ("Torres", 3, "Center Back (CB)"),
+                ("Lucas Rosa", 22, "Left Back (LB)"),
+                ("Juric", 20, "Defensive Midfielder (CDM)"),
+                ("Mario Martín", 12, "Central Midfielder (CM)"),
+                ("Amallah", 21, "Attacking Midfielder (CAM)"),
+                ("Raúl Moro", 11, "Right Winger (RW)"),
+                ("Machís", 18, "Left Winger (LW)"),
+                ("Sylla", 7, "Striker (ST)"),
+                ("André Ferreira", 1, "Goalkeeper (GK)"),
+                ("Kike Pérez", 8, "Central Midfielder (CM)"),
+                ("Marcos André", 9, "Striker (ST)"),
+            ),
+        ),
     )
-    round_scores = (
-        ((2, 0), (1, 1), (0, 2), (3, 1)),
-        ((1, 0), (2, 2), (1, 3), (0, 1)),
-        ((3, 1), (0, 0), (2, 1), (1, 2)),
-        ((1, 2), (4, 0), (2, 0), (1, 1)),
-        ((2, 1), (0, 1), (3, 2), (0, 0)),
+    strength_order = (
+        "Real Madrid",
+        "FC Barcelona",
+        "Atlético de Madrid",
+        "Athletic Club",
+        "Real Sociedad",
+        "Real Betis",
+        "Villarreal CF",
+        "Sevilla FC",
+        "Girona FC",
+        "RCD Mallorca",
+        "CA Osasuna",
+        "RC Celta de Vigo",
+        "Rayo Vallecano",
+        "Deportivo Alavés",
+        "UD Las Palmas",
+        "Valencia CF",
+        "Getafe CF",
+        "RCD Espanyol",
+        "CD Leganés",
+        "Real Valladolid CF",
     )
 
-    scheduled_results: list[tuple[int, int, int]] = []
     with _connection(db_name) as connection:
-        team_ids = []
+        team_ids_by_name: dict[str, int] = {}
         for name, city, players in teams:
             cursor = connection.execute(
                 "INSERT INTO teams (name, city) VALUES (?, ?)", (name, city)
             )
             team_id = int(cursor.lastrowid)
-            team_ids.append(team_id)
+            team_ids_by_name[name] = team_id
             connection.executemany(
                 """
                 INSERT INTO players (team_id, name, number, position)
@@ -238,27 +492,74 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 [(team_id, player, number, position) for player, number, position in players],
             )
 
-        rotation = list(team_ids)
-        for round_number in range(1, len(team_ids)):
-            for index in range(len(team_ids) // 2):
-                home_id = rotation[index]
-                away_id = rotation[len(team_ids) - 1 - index]
-                cursor = connection.execute(
-                    """
-                    INSERT INTO matches (round_number, home_team_id, away_team_id)
-                    VALUES (?, ?, ?)
-                    """,
-                    (round_number, home_id, away_id),
+        rotation = list(team_ids_by_name.values())
+        first_leg_fixtures: list[list[tuple[int, int]]] = []
+        for _round_number in range(1, len(teams)):
+            fixtures = []
+            for index in range(len(rotation) // 2):
+                fixtures.append(
+                    (rotation[index], rotation[len(rotation) - 1 - index])
                 )
-                if round_number <= len(round_scores):
-                    home_goals, away_goals = round_scores[round_number - 1][index]
-                    scheduled_results.append(
-                        (int(cursor.lastrowid), home_goals, away_goals)
-                    )
+            first_leg_fixtures.append(fixtures)
             rotation = [rotation[0], rotation[-1], *rotation[1:-1]]
 
-    for match_id, home_goals, away_goals in scheduled_results:
-        update_match_score(match_id, home_goals, away_goals, db_name)
+        fixtures_by_round = first_leg_fixtures + [
+            [(away_id, home_id) for home_id, away_id in fixtures]
+            for fixtures in first_leg_fixtures
+        ]
+        team_name_by_id = {
+            team_id: name for name, team_id in team_ids_by_name.items()
+        }
+        team_strength = {
+            name: len(strength_order) - index
+            for index, name in enumerate(strength_order)
+        }
+
+        for round_number, fixtures in enumerate(fixtures_by_round, start=1):
+            for match_index, (home_id, away_id) in enumerate(fixtures):
+                if round_number <= 35:
+                    # Small deterministic swings add variety while keeping strength influential.
+                    home_strength = team_strength[team_name_by_id[home_id]]
+                    away_strength = team_strength[team_name_by_id[away_id]]
+                    strength_gap = home_strength - away_strength
+                    fixture_seed = (
+                        round_number * 31
+                        + match_index * 17
+                        + home_strength * 7
+                        + away_strength * 13
+                    )
+                    home_noise = ((fixture_seed % 9) - 4) * 0.18
+                    away_noise = (((fixture_seed * 3) % 9) - 4) * 0.17
+                    home_goals = max(
+                        0,
+                        min(5, int(1.55 + strength_gap * 0.055 + home_noise + 0.5)),
+                    )
+                    away_goals = max(
+                        0,
+                        min(5, int(1.10 - strength_gap * 0.035 + away_noise + 0.5)),
+                    )
+                    is_played = 1
+                else:
+                    home_goals = away_goals = 0
+                    is_played = 0
+
+                connection.execute(
+                    """
+                    INSERT INTO matches (
+                        round_number, home_team_id, away_team_id,
+                        home_goals, away_goals, is_played
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        round_number,
+                        home_id,
+                        away_id,
+                        home_goals,
+                        away_goals,
+                        is_played,
+                    ),
+                )
 
 
 def delete_team(team_id: int, db_name: str = DEFAULT_DB_NAME) -> None:
@@ -282,6 +583,33 @@ def add_player(
     """Create a player and return its identifier."""
     try:
         with _connection(db_name) as connection:
+            duplicate_name = connection.execute(
+                """
+                SELECT 1
+                FROM players
+                WHERE team_id = ? AND LOWER(TRIM(name)) = LOWER(TRIM(?))
+                LIMIT 1
+                """,
+                (team_id, name),
+            ).fetchone()
+            if duplicate_name is not None:
+                raise ValueError("A player with this name already exists in this team.")
+
+            if number is not None:
+                duplicate_number = connection.execute(
+                    """
+                    SELECT 1
+                    FROM players
+                    WHERE team_id = ? AND number = ?
+                    LIMIT 1
+                    """,
+                    (team_id, number),
+                ).fetchone()
+                if duplicate_number is not None:
+                    raise ValueError(
+                        "This jersey number is already assigned in this team."
+                    )
+
             cursor = connection.execute(
                 """
                 INSERT INTO players (team_id, name, number, position)
@@ -309,6 +637,62 @@ def get_players_by_team(
             (team_id,),
         )
         return _rows_as_dicts(cursor)
+
+
+def update_player(
+    player_id: int,
+    name: str,
+    number: int | None,
+    position: str,
+    db_name: str = DEFAULT_DB_NAME,
+) -> None:
+    """Update a player's name, shirt number, and position."""
+    with _connection(db_name) as connection:
+        player = connection.execute(
+            "SELECT team_id FROM players WHERE id = ?", (player_id,)
+        ).fetchone()
+        if player is None:
+            raise ValueError(f"Player not found: {player_id}")
+
+        team_id = player["team_id"]
+        duplicate_name = connection.execute(
+            """
+            SELECT 1
+            FROM players
+            WHERE team_id = ? AND id != ?
+              AND LOWER(TRIM(name)) = LOWER(TRIM(?))
+            LIMIT 1
+            """,
+            (team_id, player_id, name),
+        ).fetchone()
+        if duplicate_name is not None:
+            raise ValueError("A player with this name already exists in this team.")
+
+        if number is not None:
+            duplicate_number = connection.execute(
+                """
+                SELECT 1
+                FROM players
+                WHERE team_id = ? AND id != ? AND number = ?
+                LIMIT 1
+                """,
+                (team_id, player_id, number),
+            ).fetchone()
+            if duplicate_number is not None:
+                raise ValueError(
+                    "This jersey number is already assigned in this team."
+                )
+
+        cursor = connection.execute(
+            """
+            UPDATE players
+            SET name = ?, number = ?, position = ?
+            WHERE id = ?
+            """,
+            (name, number, position, player_id),
+        )
+        if cursor.rowcount == 0:
+            raise ValueError(f"Player not found: {player_id}")
 
 
 def delete_player(player_id: int, db_name: str = DEFAULT_DB_NAME) -> None:

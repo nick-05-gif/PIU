@@ -156,6 +156,8 @@ class MatchesView(QWidget):
             home_item = QTableWidgetItem(home_name)
             away_item = QTableWidgetItem(away_name)
             font = home_item.font()
+            if font.pointSize() <= 0:
+                font.setPointSize(10)
             font.setBold(True)
             home_item.setFont(font)
             away_item.setFont(font)
@@ -209,12 +211,16 @@ class MatchesView(QWidget):
         label = QLabel(score)
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         font = label.font()
+        if font.pointSize() <= 0:
+            font.setPointSize(10)
         font.setBold(True)
         label.setFont(font)
         return label
 
     def _style_status_item(self, item: QTableWidgetItem, is_played: bool):
         font = item.font()
+        if font.pointSize() <= 0:
+            font.setPointSize(10)
         font.setBold(True)
         item.setFont(font)
         if is_played:
@@ -299,6 +305,7 @@ class MatchesView(QWidget):
                     "schedule and generate a new one?"
                 ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
             )
             if reply != QMessageBox.StandardButton.Yes:
                 return

@@ -37,6 +37,7 @@ class TeamsView(QWidget):
         self.db_name = db_name
         self.is_admin = is_admin
         self.selected_team_id: int | None = None
+        self.selected_player_id: int | None = None
 
         self.team_name_input = QLineEdit()
         self.team_name_input.setPlaceholderText("Team name")
@@ -140,13 +141,25 @@ class TeamsView(QWidget):
         form.addRow("Position:", self.player_position_input)
         self.add_player_button = QPushButton("Add Player")
         self.add_player_button.clicked.connect(self._add_player)
-        form.addRow(self.add_player_button)
+        self.update_player_button = QPushButton("Update Selected Player")
+        self.update_player_button.clicked.connect(self._update_player)
+        player_actions = QHBoxLayout()
+        player_actions.addWidget(self.add_player_button)
+        player_actions.addWidget(self.update_player_button)
+        form.addRow(player_actions)
         layout.addWidget(self.players_form)
+        self.player_search_input = QLineEdit()
+        self.player_search_input.setPlaceholderText(
+            "Search player by name or position..."
+        )
+        self.player_search_input.textChanged.connect(self._filter_players)
+        layout.addWidget(self.player_search_input)
         layout.addWidget(self.players_table)
 
         self.delete_player_button = QPushButton("Delete Selected Player")
         self.delete_player_button.clicked.connect(self._delete_player)
         layout.addWidget(self.delete_player_button)
+        self.players_table.itemSelectionChanged.connect(self._player_selected)
         return section
 
     def set_admin_mode(self, is_admin: bool) -> None:
@@ -156,6 +169,7 @@ class TeamsView(QWidget):
         self.delete_team_button.setVisible(is_admin)
         self.players_form.setVisible(is_admin)
         self.add_player_button.setVisible(is_admin)
+        self.update_player_button.setVisible(is_admin)
         self.delete_player_button.setVisible(is_admin)
 
     def _load_teams(self) -> None:
@@ -177,6 +191,8 @@ class TeamsView(QWidget):
         if row < 0:
             self.selected_team_id = None
             self.selected_team_label.setText("Select a team to view its players.")
+            self.selected_player_id = None
+            self._clear_player_form()
             self.players_table.setRowCount(0)
             return
         self.selected_team_id = int(self.teams_table.item(row, 0).text())
@@ -184,8 +200,10 @@ class TeamsView(QWidget):
         self.selected_team_label.setText(f"Players on {team_name}")
         self._load_players()
 
-    def _load_players(self) -> None:
+    def _load_players(self, selected_player_id: int | None = None) -> None:
         if self.selected_team_id is None:
+            self.selected_player_id = None
+            self._clear_player_form()
             self.players_table.setRowCount(0)
             return
         try:
@@ -193,7 +211,10 @@ class TeamsView(QWidget):
         except Exception as error:
             self._show_error(f"Could not load players: {error}")
             return
+        self.selected_player_id = None
+        self._clear_player_form()
         self.players_table.setRowCount(0)
+        selected_row = None
         for player in players:
             row = self.players_table.rowCount()
             self.players_table.insertRow(row)
@@ -207,6 +228,100 @@ class TeamsView(QWidget):
                     self._english_position(player["position"]),
                 ],
             )
+            if player["id"] == selected_player_id:
+                selected_row = row
+        self._filter_players(self.player_search_input.text())
+        if selected_row is not None and not self.players_table.isRowHidden(selected_row):
+            self.players_table.selectRow(selected_row)
+
+    def _player_selected(self) -> None:
+        row = self.players_table.currentRow()
+        if row < 0:
+            self.selected_player_id = None
+            self._clear_player_form()
+            return
+
+        player_id_item = self.players_table.item(row, 0)
+        name_item = self.players_table.item(row, 1)
+        number_item = self.players_table.item(row, 2)
+        position_item = self.players_table.item(row, 3)
+        if (
+            player_id_item is None
+            or name_item is None
+            or number_item is None
+            or position_item is None
+        ):
+            self.selected_player_id = None
+            self._clear_player_form()
+            return
+
+        self.selected_player_id = int(player_id_item.text())
+        self.player_name_input.setText(name_item.text())
+        number_text = number_item.text()
+        self.player_number_input.setValue(int(number_text) if number_text else 0)
+        position_index = self.player_position_input.findText(position_item.text())
+        self.player_position_input.setCurrentIndex(position_index)
+
+    def _filter_players(self, query: str) -> None:
+        normalized_query = query.strip().casefold()
+        for row in range(self.players_table.rowCount()):
+            name_item = self.players_table.item(row, 1)
+            position_item = self.players_table.item(row, 3)
+            name = name_item.text().casefold() if name_item is not None else ""
+            position = (
+                position_item.text().casefold() if position_item is not None else ""
+            )
+            matches = (
+                not normalized_query
+                or normalized_query in name
+                or normalized_query in position
+            )
+            self.players_table.setRowHidden(row, not matches)
+
+        current_row = self.players_table.currentRow()
+        if current_row >= 0 and self.players_table.isRowHidden(current_row):
+            self.players_table.setCurrentCell(-1, -1)
+
+    def _clear_player_form(self) -> None:
+        self.player_name_input.clear()
+        self.player_number_input.setValue(0)
+        self.player_position_input.setCurrentIndex(0)
+
+    def _update_player(self) -> None:
+        row = self.players_table.currentRow()
+        if row < 0 or self.players_table.item(row, 0) is None:
+            self._show_error("Select a player first.")
+            return
+
+        name = self.player_name_input.text().strip()
+        if not name:
+            self._show_error("Enter a player name.")
+            return
+
+        player_id = int(self.players_table.item(row, 0).text())
+        number = self.player_number_input.value() or None
+        position = self.player_position_input.currentText()
+        try:
+            models.update_player(
+                player_id,
+                name,
+                number,
+                position,
+                self.db_name,
+            )
+        except ValueError as error:
+            self._show_error(str(error))
+            return
+        except Exception as error:
+            self._show_error(f"Could not update player: {error}")
+            return
+
+        self._load_players(selected_player_id=player_id)
+        QMessageBox.information(
+            self,
+            "Player Updated",
+            f"{name} has been updated successfully.",
+        )
 
     @staticmethod
     def _english_position(position: str | None) -> str:
@@ -257,6 +372,16 @@ class TeamsView(QWidget):
             self._show_error("Select a team first.")
             return
         team_id = int(self.teams_table.item(row, 0).text())
+        team_name = self.teams_table.item(row, 1).text()
+        reply = QMessageBox.question(
+            self,
+            "Confirm Team Deletion",
+            f"Delete {team_name} and all its players? This action cannot be undone.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return
         try:
             models.delete_team(team_id, self.db_name)
         except ValueError as error:
@@ -300,6 +425,16 @@ class TeamsView(QWidget):
             self._show_error("Select a player first.")
             return
         player_id = int(self.players_table.item(row, 0).text())
+        player_name = self.players_table.item(row, 1).text()
+        reply = QMessageBox.question(
+            self,
+            "Confirm Player Deletion",
+            f"Delete {player_name}? This action cannot be undone.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            return
         try:
             models.delete_player(player_id, self.db_name)
         except ValueError as error:

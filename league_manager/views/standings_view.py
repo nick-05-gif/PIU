@@ -120,6 +120,8 @@ class StandingsView(QWidget):
 
                 if col_idx in (0, 1, 9):
                     font = item.font()
+                    if font.pointSize() <= 0:
+                        font.setPointSize(10)
                     font.setBold(True)
                     item.setFont(font)
 
