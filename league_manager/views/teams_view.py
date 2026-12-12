@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QComboBox,
     QGroupBox,
+    QHeaderView,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -64,6 +65,20 @@ class TeamsView(QWidget):
 
         self.teams_table = self._create_table(["ID", "Name", "City"])
         self.players_table = self._create_table(["ID", "Name", "Number", "Position"])
+        players_header = self.players_table.horizontalHeader()
+        players_header.setStretchLastSection(False)
+        players_header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        players_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        players_header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        players_header.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
+        self.players_table.setColumnWidth(3, 155)
+
+        teams_header = self.teams_table.horizontalHeader()
+        teams_header.setStretchLastSection(False)
+        teams_header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        teams_header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        teams_header.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        self.teams_table.setColumnWidth(2, 145)
 
         self._build_ui()
         self.set_admin_mode(is_admin)
@@ -154,6 +169,8 @@ class TeamsView(QWidget):
             row = self.teams_table.rowCount()
             self.teams_table.insertRow(row)
             self._set_row(self.teams_table, row, [team["id"], team["name"], team["city"] or ""])
+        if teams and self.teams_table.currentRow() < 0:
+            self.teams_table.selectRow(0)
 
     def _team_selected(self) -> None:
         row = self.teams_table.currentRow()

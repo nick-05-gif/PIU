@@ -47,7 +47,7 @@ def get_all_teams(db_name: str = DEFAULT_DB_NAME) -> list[dict[str, Any]]:
 
 
 def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
-    """Populate an empty database with sample LaLiga teams, squads, and fixtures."""
+    """Populate an empty database with LaLiga teams, squads, and fixtures."""
     if get_all_teams(db_name):
         return
 
@@ -67,6 +67,9 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Rodrygo", 11, "Right Winger (RW)"),
                 ("Vinícius Jr", 7, "Left Winger (LW)"),
                 ("Mbappé", 9, "Striker (ST)"),
+                ("Lunin", 13, "Goalkeeper (GK)"),
+                ("Modric", 10, "Central Midfielder (CM)"),
+                ("Brahim", 21, "Attacking Midfielder (CAM)"),
             ),
         ),
         (
@@ -84,6 +87,9 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Lamine Yamal", 19, "Right Winger (RW)"),
                 ("Raphinha", 11, "Left Winger (LW)"),
                 ("Lewandowski", 9, "Striker (ST)"),
+                ("Iñaki Peña", 13, "Goalkeeper (GK)"),
+                ("Gavi", 6, "Central Midfielder (CM)"),
+                ("Ferran Torres", 7, "Right Winger (RW)"),
             ),
         ),
         (
@@ -101,6 +107,9 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Giuliano", 22, "Right Winger (RW)"),
                 ("Samuel Lino", 12, "Left Winger (LW)"),
                 ("Julián Álvarez", 19, "Striker (ST)"),
+                ("Musso", 1, "Goalkeeper (GK)"),
+                ("Barrios", 8, "Central Midfielder (CM)"),
+                ("Sorloth", 9, "Striker (ST)"),
             ),
         ),
         (
@@ -118,6 +127,9 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Iñaki Williams", 9, "Right Winger (RW)"),
                 ("Nico Williams", 10, "Left Winger (LW)"),
                 ("Guruzeta", 12, "Striker (ST)"),
+                ("Agirrezabala", 13, "Goalkeeper (GK)"),
+                ("Vesga", 6, "Defensive Midfielder (CDM)"),
+                ("Berenguer", 7, "Left Winger (LW)"),
             ),
         ),
         (
@@ -135,6 +147,9 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Kubo", 14, "Right Winger (RW)"),
                 ("Barrenetxea", 7, "Left Winger (LW)"),
                 ("Oyarzabal", 10, "Striker (ST)"),
+                ("Marrero", 13, "Goalkeeper (GK)"),
+                ("Turrientes", 8, "Central Midfielder (CM)"),
+                ("Becker", 11, "Right Winger (RW)"),
             ),
         ),
         (
@@ -152,13 +167,58 @@ def seed_initial_data(db_name: str = DEFAULT_DB_NAME) -> None:
                 ("Fornals", 18, "Right Winger (RW)"),
                 ("Abde", 10, "Left Winger (LW)"),
                 ("Vitor Roque", 8, "Striker (ST)"),
+                ("Adrián", 13, "Goalkeeper (GK)"),
+                ("Lo Celso", 20, "Attacking Midfielder (CAM)"),
+                ("Chimy Ávila", 9, "Striker (ST)"),
+            ),
+        ),
+        (
+            "Villarreal CF",
+            "Villarreal",
+            (
+                ("Diego Conde", 13, "Goalkeeper (GK)"),
+                ("Femenía", 17, "Right Back (RB)"),
+                ("Albiol", 3, "Center Back (CB)"),
+                ("Logan Costa", 2, "Center Back (CB)"),
+                ("Cardona", 23, "Left Back (LB)"),
+                ("Parejo", 10, "Defensive Midfielder (CDM)"),
+                ("Comesaña", 14, "Central Midfielder (CM)"),
+                ("Baena", 16, "Attacking Midfielder (CAM)"),
+                ("Yeremy Pino", 21, "Right Winger (RW)"),
+                ("Ayoze Pérez", 22, "Left Winger (LW)"),
+                ("Gerard Moreno", 7, "Striker (ST)"),
+                ("Luiz Júnior", 1, "Goalkeeper (GK)"),
+                ("Gueye", 18, "Defensive Midfielder (CDM)"),
+                ("Pépé", 19, "Right Winger (RW)"),
+            ),
+        ),
+        (
+            "Sevilla FC",
+            "Sevilla",
+            (
+                ("Nyland", 13, "Goalkeeper (GK)"),
+                ("Carmona", 32, "Right Back (RB)"),
+                ("Badé", 22, "Center Back (CB)"),
+                ("Marcao", 23, "Center Back (CB)"),
+                ("Pedrosa", 3, "Left Back (LB)"),
+                ("Gudelj", 6, "Defensive Midfielder (CDM)"),
+                ("Lokonga", 12, "Central Midfielder (CM)"),
+                ("Saúl", 17, "Attacking Midfielder (CAM)"),
+                ("Lukebakio", 11, "Right Winger (RW)"),
+                ("Ejuke", 21, "Left Winger (LW)"),
+                ("Isaac Romero", 7, "Striker (ST)"),
+                ("Álvaro Fernández", 1, "Goalkeeper (GK)"),
+                ("Sow", 20, "Central Midfielder (CM)"),
+                ("Suso", 10, "Right Winger (RW)"),
             ),
         ),
     )
     round_scores = (
-        ((2, 0), (1, 1), (0, 1)),
-        ((1, 0), (0, 0), (2, 1)),
-        ((2, 1), (1, 0), (1, 2)),
+        ((2, 0), (1, 1), (0, 2), (3, 1)),
+        ((1, 0), (2, 2), (1, 3), (0, 1)),
+        ((3, 1), (0, 0), (2, 1), (1, 2)),
+        ((1, 2), (4, 0), (2, 0), (1, 1)),
+        ((2, 1), (0, 1), (3, 2), (0, 0)),
     )
 
     scheduled_results: list[tuple[int, int, int]] = []

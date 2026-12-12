@@ -1,6 +1,6 @@
 """Main application window and navigation."""
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -61,7 +61,13 @@ class MainWindow(QMainWindow):
         ):
             item = QListWidgetItem(label)
             item.setTextAlignment(Qt.AlignmentFlag.AlignVCenter)
+            item.setSizeHint(QSize(1, 42))
             self.navigation.addItem(item)
+        self.navigation.setSpacing(0)
+        self.navigation.setVerticalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        self.navigation.setFixedHeight(180)
         self.navigation.setCurrentRow(0)
         sidebar_layout.addWidget(self.navigation)
         sidebar_layout.addStretch()
@@ -71,7 +77,9 @@ class MainWindow(QMainWindow):
         self.logout_button = QPushButton("Switch User / Logout")
         self.logout_button.clicked.connect(self._switch_user)
         sidebar_layout.addWidget(self.logout_button)
-        sidebar_layout.addWidget(QLabel("Amateur league management"))
+        footer = QLabel("Amateur league management")
+        footer.setObjectName("sidebar_footer")
+        sidebar_layout.addWidget(footer)
 
         self.pages = QStackedWidget()
         self.teams_view = TeamsView(self.db_name, is_admin=self.is_admin)
@@ -148,8 +156,8 @@ class MainWindow(QMainWindow):
             font-weight: 600;
             padding: 8px 0;
         }
-        #sidebar QLabel:last-child {
-            color: #91a4b7;
+        QLabel#sidebar_footer {
+            color: #94a3b8;
             font-size: 11px;
         }
         #navigation {
@@ -159,9 +167,9 @@ class MainWindow(QMainWindow):
             outline: none;
         }
         #navigation::item {
-            padding: 13px 12px;
+            padding: 8px 12px;
             border-radius: 6px;
-            margin: 3px 0;
+            margin: 2px 0;
         }
         #navigation::item:selected {
             background: #2f80ed;

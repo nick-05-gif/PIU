@@ -40,43 +40,43 @@ class LineupEntry:
 
 _FORMATIONS = {
     "4-3-3": (
-        FormationSlot("GK", 0.50, 0.86),
-        FormationSlot("RB", 0.12, 0.70),
-        FormationSlot("CB", 0.37, 0.70),
-        FormationSlot("CB", 0.63, 0.70),
-        FormationSlot("LB", 0.88, 0.70),
-        FormationSlot("CDM", 0.50, 0.53),
-        FormationSlot("CM", 0.32, 0.43),
-        FormationSlot("CM", 0.68, 0.43),
-        FormationSlot("RW", 0.14, 0.22),
-        FormationSlot("ST", 0.50, 0.18),
-        FormationSlot("LW", 0.86, 0.22),
+        FormationSlot("GK", 0.50, 0.14),
+        FormationSlot("RB", 0.12, 0.30),
+        FormationSlot("CB", 0.37, 0.30),
+        FormationSlot("CB", 0.63, 0.30),
+        FormationSlot("LB", 0.88, 0.30),
+        FormationSlot("CDM", 0.50, 0.51),
+        FormationSlot("CM", 0.32, 0.51),
+        FormationSlot("CM", 0.68, 0.51),
+        FormationSlot("RW", 0.14, 0.78),
+        FormationSlot("ST", 0.50, 0.82),
+        FormationSlot("LW", 0.86, 0.78),
     ),
     "4-4-2": (
-        FormationSlot("GK", 0.50, 0.86),
-        FormationSlot("RB", 0.12, 0.70),
-        FormationSlot("CB", 0.37, 0.70),
-        FormationSlot("CB", 0.63, 0.70),
-        FormationSlot("LB", 0.88, 0.70),
-        FormationSlot("LM", 0.12, 0.49),
-        FormationSlot("CM", 0.37, 0.49),
-        FormationSlot("CM", 0.63, 0.49),
-        FormationSlot("RM", 0.88, 0.49),
-        FormationSlot("ST", 0.38, 0.22),
-        FormationSlot("ST", 0.62, 0.22),
+        FormationSlot("GK", 0.50, 0.14),
+        FormationSlot("RB", 0.12, 0.30),
+        FormationSlot("CB", 0.37, 0.30),
+        FormationSlot("CB", 0.63, 0.30),
+        FormationSlot("LB", 0.88, 0.30),
+        FormationSlot("LM", 0.12, 0.51),
+        FormationSlot("CM", 0.37, 0.51),
+        FormationSlot("CM", 0.63, 0.51),
+        FormationSlot("RM", 0.88, 0.51),
+        FormationSlot("ST", 0.38, 0.78),
+        FormationSlot("ST", 0.62, 0.78),
     ),
     "3-5-2": (
-        FormationSlot("GK", 0.50, 0.86),
-        FormationSlot("CB", 0.23, 0.70),
-        FormationSlot("CB", 0.50, 0.70),
-        FormationSlot("CB", 0.77, 0.70),
+        FormationSlot("GK", 0.50, 0.14),
+        FormationSlot("CB", 0.23, 0.30),
+        FormationSlot("CB", 0.50, 0.30),
+        FormationSlot("CB", 0.77, 0.30),
         FormationSlot("LM", 0.10, 0.50),
         FormationSlot("CM", 0.30, 0.50),
         FormationSlot("CDM", 0.50, 0.50),
         FormationSlot("CM", 0.70, 0.50),
         FormationSlot("RM", 0.90, 0.50),
-        FormationSlot("ST", 0.38, 0.22),
-        FormationSlot("ST", 0.62, 0.22),
+        FormationSlot("ST", 0.38, 0.78),
+        FormationSlot("ST", 0.62, 0.78),
     ),
 }
 
@@ -241,9 +241,8 @@ class PitchCanvas(QWidget):
             painter.end()
             return
 
-        aspect_ratio = 0.69
-        field_width = min(bounds.width(), bounds.height() * aspect_ratio)
-        field_height = field_width / aspect_ratio
+        field_width = bounds.width() * 0.82
+        field_height = bounds.height() * 0.92
         field = QRectF(
             bounds.center().x() - field_width / 2,
             bounds.center().y() - field_height / 2,
@@ -291,10 +290,22 @@ class PitchCanvas(QWidget):
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
         goal = QRectF(x(0.39), y(-0.035), field.width() * 0.22, field.height() * 0.035)
-        painter.fillRect(goal, QColor(20, 35, 29, 100))
+        painter.fillRect(goal, QColor("#e2e8f0"))
+        painter.setPen(QPen(QColor("#94a3b8"), max(1.0, line_width)))
         painter.drawRect(goal)
+        for fraction in (1 / 3, 2 / 3):
+            net_x = goal.left() + fraction * goal.width()
+            painter.drawLine(
+                QPointF(net_x, goal.top()),
+                QPointF(net_x, goal.bottom()),
+            )
+        painter.drawLine(
+            QPointF(goal.left(), goal.center().y()),
+            QPointF(goal.right(), goal.center().y()),
+        )
 
         center_y = y(0.61)
+        painter.setPen(QPen(QColor("#f4f8f2"), line_width))
         painter.drawLine(QPointF(x(0.0), center_y), QPointF(x(1.0), center_y))
         circle_radius = field.width() * 0.105
         painter.drawEllipse(QPointF(x(0.5), center_y), circle_radius, circle_radius)
@@ -304,7 +315,7 @@ class PitchCanvas(QWidget):
             return
         row_counts = Counter(round(entry.slot.y, 3) for entry in self._lineup)
         max_row_size = max(row_counts.values())
-        label_width = min(96.0, field.width() * 0.88 / max_row_size)
+        label_width = min(115.0, field.width() * 0.98 / max_row_size)
         shirt_width = min(34.0, max(24.0, field.width() * 0.09))
         shirt_height = shirt_width * 0.92
 
@@ -383,7 +394,7 @@ class PitchCanvas(QWidget):
             center.x() - label_width / 2,
             center.y() + half_height + 3,
             label_width,
-            15,
+            24,
         )
         painter.setOpacity(1.0)
         painter.setPen(Qt.PenStyle.NoPen)
@@ -392,7 +403,7 @@ class PitchCanvas(QWidget):
 
         name_font = QFont()
         name_font.setBold(True)
-        name_font.setPointSizeF(6.8)
+        name_font.setPointSizeF(6.2)
         painter.setFont(name_font)
         painter.setPen(QColor("#ffffff"))
         if entry.player is None:
@@ -401,7 +412,7 @@ class PitchCanvas(QWidget):
             label = str(entry.player.get("name") or "Player").upper()
         painter.drawText(
             label_rect.adjusted(3, 0, -3, 0),
-            Qt.AlignmentFlag.AlignCenter,
+            Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
             label,
         )
         painter.restore()
@@ -437,6 +448,11 @@ class PitchView(QWidget):
         controls.addLayout(form)
         controls.addStretch()
         layout.addLayout(controls)
+
+        self.lineup_summary = QLabel("Starting XI Lineup (4-3-3)")
+        self.lineup_summary.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.lineup_summary.setStyleSheet("font-weight: 600; color: #475569;")
+        layout.addWidget(self.lineup_summary)
 
         self.canvas = PitchCanvas()
         layout.addWidget(self.canvas, 1)
@@ -487,5 +503,6 @@ class PitchView(QWidget):
     def _formation_changed(self, formation: str) -> None:
         if formation not in _FORMATIONS:
             return
+        self.lineup_summary.setText(f"Starting XI Lineup ({formation})")
         lineup = assign_players_to_formation(self._players, formation)
         self.canvas.set_lineup(formation, lineup)

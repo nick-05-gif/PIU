@@ -2,7 +2,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
-    QAbstractSpinBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -80,7 +79,7 @@ class MatchesView(QWidget):
 
         self.matches_table = QTableWidget(0, 6)
         self.matches_table.setHorizontalHeaderLabels(
-            ["Home", "Away", "Home Goals", "Away Goals", "Status", "Action"]
+            ["Home", "Away", "Home\nGoals", "Away\nGoals", "Status", "Action"]
         )
         self.matches_table.verticalHeader().setVisible(False)
         self.matches_table.setAlternatingRowColors(True)
@@ -90,11 +89,13 @@ class MatchesView(QWidget):
         header = self.matches_table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
         header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(5, QHeaderView.ResizeMode.Fixed)
-        self.matches_table.setColumnWidth(5, 175)
+        self.matches_table.setColumnWidth(2, 70)
+        self.matches_table.setColumnWidth(3, 70)
+        self.matches_table.setColumnWidth(5, 120)
 
         card_layout.addWidget(self.matches_table, 1)
         layout.addWidget(card, 1)
@@ -162,45 +163,55 @@ class MatchesView(QWidget):
             self.matches_table.setItem(row_idx, 0, home_item)
             self.matches_table.setItem(row_idx, 1, away_item)
 
-            home_spin = QSpinBox()
-            home_spin.setRange(0, 99)
-            home_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            home_spin.setSpecialValueText("-" if not is_played else "")
-            home_spin.setReadOnly(not self.is_admin)
-            if not self.is_admin:
-                home_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-            home_spin.setValue(saved_home)
-
-            away_spin = QSpinBox()
-            away_spin.setRange(0, 99)
-            away_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            away_spin.setSpecialValueText("-" if not is_played else "")
-            away_spin.setReadOnly(not self.is_admin)
-            if not self.is_admin:
-                away_spin.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
-            away_spin.setValue(saved_away)
-            self.matches_table.setCellWidget(row_idx, 2, home_spin)
-            self.matches_table.setCellWidget(row_idx, 3, away_spin)
-
-            save_btn = QPushButton()
-            save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            self._sync_save_button(save_btn, is_played, is_dirty=not is_played)
             if self.is_admin:
-                home_spin.valueChanged.connect(
+                home_score = QSpinBox()
+                home_score.setRange(0, 99)
+                home_score.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                home_score.setValue(saved_home)
+
+                away_score = QSpinBox()
+                away_score.setRange(0, 99)
+                away_score.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                away_score.setValue(saved_away)
+
+                save_btn = QPushButton()
+                save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+                self._sync_save_button(save_btn, is_played, is_dirty=not is_played)
+                home_score.valueChanged.connect(
                     lambda _val, m_id=match_id, r=row_idx: self._on_score_edited(m_id, r)
                 )
-                away_spin.valueChanged.connect(
+                away_score.valueChanged.connect(
                     lambda _val, m_id=match_id, r=row_idx: self._on_score_edited(m_id, r)
                 )
                 save_btn.clicked.connect(
                     lambda checked=False, m_id=match_id, r=row_idx: self._save_score(m_id, r)
                 )
-            self.matches_table.setCellWidget(row_idx, 5, save_btn)
+                self.matches_table.setCellWidget(row_idx, 2, home_score)
+                self.matches_table.setCellWidget(row_idx, 3, away_score)
+                self.matches_table.setCellWidget(row_idx, 5, save_btn)
+            else:
+                home_label = self._score_label(
+                    str(saved_home) if is_played else "-"
+                )
+                away_label = self._score_label(
+                    str(saved_away) if is_played else "-"
+                )
+                self.matches_table.setCellWidget(row_idx, 2, home_label)
+                self.matches_table.setCellWidget(row_idx, 3, away_label)
 
             status_item = QTableWidgetItem()
             status_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self._style_status_item(status_item, is_played)
             self.matches_table.setItem(row_idx, 4, status_item)
+
+    @staticmethod
+    def _score_label(score: str) -> QLabel:
+        label = QLabel(score)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        font = label.font()
+        font.setBold(True)
+        label.setFont(font)
+        return label
 
     def _style_status_item(self, item: QTableWidgetItem, is_played: bool):
         font = item.font()
@@ -230,7 +241,9 @@ class MatchesView(QWidget):
         home_spin = self.matches_table.cellWidget(row, 2)
         away_spin = self.matches_table.cellWidget(row, 3)
         save_btn = self.matches_table.cellWidget(row, 5)
-        if home_spin is None or away_spin is None or save_btn is None:
+        if not isinstance(home_spin, QSpinBox) or not isinstance(away_spin, QSpinBox):
+            return
+        if not isinstance(save_btn, QPushButton):
             return
 
         is_played, saved_h, saved_a = self._saved_state.get(match_id, (False, 0, 0))
@@ -241,7 +254,7 @@ class MatchesView(QWidget):
         home_spin = self.matches_table.cellWidget(row, 2)
         away_spin = self.matches_table.cellWidget(row, 3)
         save_btn = self.matches_table.cellWidget(row, 5)
-        if home_spin is None or away_spin is None:
+        if not isinstance(home_spin, QSpinBox) or not isinstance(away_spin, QSpinBox):
             return
 
         h_val = home_spin.value()
@@ -259,7 +272,7 @@ class MatchesView(QWidget):
         if status_item is not None:
             self._style_status_item(status_item, is_played=True)
 
-        if save_btn is not None:
+        if isinstance(save_btn, QPushButton):
             self._sync_save_button(save_btn, is_played=True, is_dirty=False)
 
         home_name = self.matches_table.item(row, 0).text()
