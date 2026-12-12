@@ -10,7 +10,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QPaintEvent, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QComboBox,
-    QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QMessageBox,
@@ -467,25 +467,30 @@ class PitchView(QWidget):
         title.setObjectName("pageTitle")
         layout.addWidget(title)
 
-        controls = QHBoxLayout()
-        controls.setSpacing(18)
-        form = QFormLayout()
-        form.addRow("Team:", self.team_selector)
-        form.addRow("Formation:", self.formation_selector)
-        controls.addLayout(form)
-        controls.addStretch()
-        layout.addLayout(controls)
+        controls_card = QFrame()
+        controls_card.setObjectName("pitchControlsCard")
+        controls_layout = QVBoxLayout(controls_card)
+        controls_layout.setContentsMargins(14, 10, 14, 10)
+        controls_layout.setSpacing(8)
 
-        substitution_controls = QHBoxLayout()
-        substitution_form = QFormLayout()
-        substitution_form.addRow("Substitute (Bench):", self.bench_selector)
-        substitution_form.addRow("Replace Starter:", self.starter_selector)
-        substitution_controls.addLayout(substitution_form, 1)
-        substitution_actions = QVBoxLayout()
-        substitution_actions.addWidget(self.swap_button)
-        substitution_actions.addWidget(self.reset_lineup_button)
-        substitution_controls.addLayout(substitution_actions)
-        layout.addLayout(substitution_controls)
+        team_row = QHBoxLayout()
+        team_row.addWidget(QLabel("Team:"))
+        team_row.addWidget(self.team_selector, 1)
+        team_row.addSpacing(12)
+        team_row.addWidget(QLabel("Formation:"))
+        team_row.addWidget(self.formation_selector)
+        controls_layout.addLayout(team_row)
+
+        substitution_row = QHBoxLayout()
+        substitution_row.setSpacing(8)
+        substitution_row.addWidget(QLabel("Substitute (Bench):"))
+        substitution_row.addWidget(self.bench_selector, 1)
+        substitution_row.addWidget(QLabel("Replace Starter:"))
+        substitution_row.addWidget(self.starter_selector, 1)
+        substitution_row.addWidget(self.swap_button)
+        substitution_row.addWidget(self.reset_lineup_button)
+        controls_layout.addLayout(substitution_row)
+        layout.addWidget(controls_card)
 
         self.lineup_summary = QLabel("Starting XI Lineup (4-3-3)")
         self.lineup_summary.setAlignment(Qt.AlignmentFlag.AlignCenter)

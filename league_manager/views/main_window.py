@@ -72,12 +72,13 @@ class MainWindow(QMainWindow):
         sidebar_layout.addWidget(self.navigation)
         sidebar_layout.addStretch()
         self.role_label = QLabel()
-        self.role_label.setObjectName("roleLabel")
+        self.role_label.setObjectName("roleBadge")
         sidebar_layout.addWidget(self.role_label)
-        self.logout_button = QPushButton("Switch User / Logout")
+        self.logout_button = QPushButton()
+        self.logout_button.setObjectName("sessionButton")
         self.logout_button.clicked.connect(self._switch_user)
         sidebar_layout.addWidget(self.logout_button)
-        footer = QLabel("Amateur league management")
+        footer = QLabel("LaLiga Edition • Desktop Suite")
         footer.setObjectName("sidebar_footer")
         sidebar_layout.addWidget(footer)
 
@@ -108,19 +109,33 @@ class MainWindow(QMainWindow):
             self.pitch_view.refresh()
 
     def _switch_user(self) -> None:
-        dialog = LoginDialog(self)
-        if dialog.exec():
-            self.set_role(dialog.is_admin)
+        if self.is_admin:
+            self.set_admin_mode(False)
+            return
 
-    def set_role(self, is_admin: bool) -> None:
+        dialog = LoginDialog(self)
+        if dialog.exec() and dialog.is_admin:
+            self.set_admin_mode(True)
+
+    def set_admin_mode(self, is_admin: bool) -> None:
         self.is_admin = is_admin
         self.teams_view.set_admin_mode(is_admin)
         self.matches_view.set_admin_mode(is_admin)
         self._update_role_label()
 
+    def set_role(self, is_admin: bool) -> None:
+        self.set_admin_mode(is_admin)
+
     def _update_role_label(self) -> None:
-        role = "Administrator" if self.is_admin else "Guest (Read-Only)"
-        self.role_label.setText(f"Mode: {role}")
+        role = "admin" if self.is_admin else "guest"
+        self.role_label.setText("● Administrator" if self.is_admin else "● Guest")
+        self.role_label.setProperty("role", role)
+        self.logout_button.setText("Logout" if self.is_admin else "Admin Login")
+        self.logout_button.setProperty("role", role)
+        self.role_label.style().unpolish(self.role_label)
+        self.role_label.style().polish(self.role_label)
+        self.logout_button.style().unpolish(self.logout_button)
+        self.logout_button.style().polish(self.logout_button)
 
     def _center_on_screen(self) -> None:
         screen = self.screen()
@@ -151,14 +166,52 @@ class MainWindow(QMainWindow):
             font-weight: 700;
             letter-spacing: 1px;
         }
-        #roleLabel {
-            color: #c3d0dc;
+        QLabel#roleBadge {
+            color: #cbd5e1;
+            background: #243444;
+            border: 1px solid #334155;
+            border-radius: 12px;
             font-weight: 600;
-            padding: 8px 0;
+            padding: 7px 10px;
+        }
+        QLabel#roleBadge[role="admin"] {
+            color: #a7f3d0;
+            background: #064e3b;
+            border-color: #047857;
+        }
+        QPushButton#sessionButton[role="admin"] {
+            background: #3f2930;
+            color: #fecaca;
+            border: 1px solid #7f1d1d;
+        }
+        QPushButton#sessionButton[role="admin"]:hover {
+            background: #512d35;
         }
         QLabel#sidebar_footer {
             color: #94a3b8;
             font-size: 11px;
+        }
+        QFrame#card, QFrame#teamsCard, QFrame#playersCard,
+        QFrame#pitchControlsCard {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+        QLabel#cardTitle, QLabel#selectedTeamSummary, QLabel#roundSummary,
+        QFrame#teamsCard QLabel, QFrame#playersCard QLabel,
+        QFrame#pitchControlsCard QLabel {
+            background: transparent;
+        }
+        QLabel#cardTitle {
+            color: #17212b;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        QLabel#selectedTeamSummary {
+            color: #64748b;
+        }
+        QWidget#teamsForm, QWidget#playersForm {
+            background: transparent;
         }
         #navigation {
             background: transparent;
@@ -216,6 +269,11 @@ class MainWindow(QMainWindow):
         }
         QPushButton:hover {
             background: #1f6fd1;
+        }
+        QPushButton[saved="true"], QPushButton[saved="true"]:disabled {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
         QTableWidget {
             background: #ffffff;

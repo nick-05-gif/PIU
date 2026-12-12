@@ -2,7 +2,7 @@
 
 import sys
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDialog
 
 from .database import init_db
 from .models import seed_initial_data
@@ -17,7 +17,7 @@ def main() -> int:
     application = QApplication(sys.argv)
     application.setApplicationName("Amateur League Manager")
     login_dialog = LoginDialog()
-    if not login_dialog.exec():
+    if login_dialog.exec() != QDialog.DialogCode.Accepted:
         return 0
     window = MainWindow(is_admin=login_dialog.is_admin)
     window.show()

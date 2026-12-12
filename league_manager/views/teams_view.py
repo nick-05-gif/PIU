@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFormLayout,
     QComboBox,
-    QGroupBox,
+    QFrame,
     QHeaderView,
     QHBoxLayout,
     QLabel,
@@ -108,10 +108,17 @@ class TeamsView(QWidget):
         table.horizontalHeader().setStretchLastSection(True)
         return table
 
-    def _build_teams_section(self) -> QGroupBox:
-        section = QGroupBox("Teams")
+    def _build_teams_section(self) -> QFrame:
+        section = QFrame()
+        section.setObjectName("teamsCard")
         layout = QVBoxLayout(section)
+        layout.setContentsMargins(16, 14, 16, 14)
+        title = QLabel("Registered Teams")
+        title.setObjectName("cardTitle")
+        layout.addWidget(title)
+
         self.teams_form = QWidget()
+        self.teams_form.setObjectName("teamsForm")
         form = QFormLayout(self.teams_form)
         form.addRow("Name:", self.team_name_input)
         form.addRow("City:", self.team_city_input)
@@ -127,18 +134,30 @@ class TeamsView(QWidget):
         self.teams_table.itemSelectionChanged.connect(self._team_selected)
         return section
 
-    def _build_players_section(self) -> QGroupBox:
-        section = QGroupBox("Players on Selected Team")
+    def _build_players_section(self) -> QFrame:
+        section = QFrame()
+        section.setObjectName("playersCard")
         layout = QVBoxLayout(section)
-        self.selected_team_label = QLabel("Select a team to view its players.")
-        self.selected_team_label.setObjectName("selectionHint")
+        layout.setContentsMargins(16, 14, 16, 14)
+        title = QLabel("Squad Roster")
+        title.setObjectName("cardTitle")
+        layout.addWidget(title)
+
+        self.selected_team_label = QLabel("Select a team to view its squad.")
+        self.selected_team_label.setObjectName("selectedTeamSummary")
         layout.addWidget(self.selected_team_label)
 
         self.players_form = QWidget()
+        self.players_form.setObjectName("playersForm")
         form = QFormLayout(self.players_form)
         form.addRow("Name:", self.player_name_input)
-        form.addRow("Number:", self.player_number_input)
-        form.addRow("Position:", self.player_position_input)
+        player_details = QHBoxLayout()
+        player_details.addWidget(QLabel("Number:"))
+        player_details.addWidget(self.player_number_input)
+        player_details.addSpacing(8)
+        player_details.addWidget(QLabel("Position:"))
+        player_details.addWidget(self.player_position_input, 1)
+        form.addRow(player_details)
         self.add_player_button = QPushButton("Add Player")
         self.add_player_button.clicked.connect(self._add_player)
         self.update_player_button = QPushButton("Update Selected Player")
@@ -164,6 +183,8 @@ class TeamsView(QWidget):
 
     def set_admin_mode(self, is_admin: bool) -> None:
         self.is_admin = is_admin
+        self.teams_table.setColumnHidden(0, not is_admin)
+        self.players_table.setColumnHidden(0, not is_admin)
         self.teams_form.setVisible(is_admin)
         self.add_team_button.setVisible(is_admin)
         self.delete_team_button.setVisible(is_admin)
@@ -190,14 +211,12 @@ class TeamsView(QWidget):
         row = self.teams_table.currentRow()
         if row < 0:
             self.selected_team_id = None
-            self.selected_team_label.setText("Select a team to view its players.")
+            self.selected_team_label.setText("Select a team to view its squad.")
             self.selected_player_id = None
             self._clear_player_form()
             self.players_table.setRowCount(0)
             return
         self.selected_team_id = int(self.teams_table.item(row, 0).text())
-        team_name = self.teams_table.item(row, 1).text()
-        self.selected_team_label.setText(f"Players on {team_name}")
         self._load_players()
 
     def _load_players(self, selected_player_id: int | None = None) -> None:
@@ -211,6 +230,9 @@ class TeamsView(QWidget):
         except Exception as error:
             self._show_error(f"Could not load players: {error}")
             return
+        team_name_item = self.teams_table.item(self.teams_table.currentRow(), 1)
+        team_name = team_name_item.text() if team_name_item is not None else "Selected team"
+        self.selected_team_label.setText(f"{team_name} • {len(players)} players")
         self.selected_player_id = None
         self._clear_player_form()
         self.players_table.setRowCount(0)

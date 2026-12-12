@@ -69,9 +69,24 @@ class StandingsView(QWidget):
         card_layout.setContentsMargins(18, 18, 18, 18)
 
         self.table = QTableWidget(0, 10)
-        self.table.setHorizontalHeaderLabels(
-            ["Pos", "Team", "MP", "W", "D", "L", "GF", "GA", "GD", "PTS"]
-        )
+        headers = ["Pos", "Team", "MP", "W", "D", "L", "GF", "GA", "GD", "PTS"]
+        tooltips = [
+            "Position",
+            "Club",
+            "Matches Played",
+            "Wins",
+            "Draws",
+            "Losses",
+            "Goals For",
+            "Goals Against",
+            "Goal Difference",
+            "Points",
+        ]
+        self.table.setHorizontalHeaderLabels(headers)
+        for column, tooltip in enumerate(tooltips):
+            header_item = self.table.horizontalHeaderItem(column)
+            if header_item is not None:
+                header_item.setToolTip(tooltip)
         self.table.verticalHeader().setVisible(False)
         self.table.setAlternatingRowColors(True)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)

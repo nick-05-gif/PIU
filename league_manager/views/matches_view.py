@@ -74,6 +74,12 @@ class MatchesView(QWidget):
         self.round_selector.setMinimumWidth(160)
         self.round_selector.currentIndexChanged.connect(self._load_selected_round)
         controls.addWidget(self.round_selector)
+        self.round_summary_label = QLabel("No rounds available")
+        self.round_summary_label.setObjectName("roundSummary")
+        self.round_summary_label.setStyleSheet(
+            "background: transparent; color: #64748b; font-weight: 600;"
+        )
+        controls.addWidget(self.round_summary_label)
 
         card_layout.addLayout(controls)
 
@@ -100,7 +106,7 @@ class MatchesView(QWidget):
         card_layout.addWidget(self.matches_table, 1)
         layout.addWidget(card, 1)
 
-    def set_admin_mode(self, is_admin: bool):
+    def set_admin_mode(self, is_admin: bool) -> None:
         self.is_admin = is_admin
         self.generate_btn.setVisible(is_admin)
         self.matches_table.setColumnHidden(5, not is_admin)
@@ -127,10 +133,15 @@ class MatchesView(QWidget):
         self.matches_table.setRowCount(0)
         self._saved_state.clear()
         if round_num is None:
+            self.round_summary_label.setText("No rounds available")
             return
 
         teams_map = {t["id"]: t["name"] for t in models.get_all_teams(self.db_name)}
         matches = models.get_matches_by_round(round_num, self.db_name)
+        played_count = sum(bool(match["is_played"]) for match in matches)
+        self.round_summary_label.setText(
+            f"Round {round_num} • {played_count} / {len(matches)} Played"
+        )
 
         for row_idx, match in enumerate(matches):
             self.matches_table.insertRow(row_idx)

@@ -17,9 +17,9 @@ class LoginDialog(QDialog):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.is_admin = False
-        self.setWindowTitle("Sign In")
+        self.setWindowTitle("Sign In — Amateur League Manager")
         self.setModal(True)
-        self.setMinimumWidth(360)
+        self.setMinimumWidth(420)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 22, 26, 22)
@@ -29,22 +29,31 @@ class LoginDialog(QDialog):
         title.setObjectName("loginTitle")
         layout.addWidget(title)
 
+        subtitle = QLabel(
+            "Sign in as administrator to manage teams, squads, and match results."
+        )
+        subtitle.setObjectName("loginSubtitle")
+        subtitle.setWordWrap(True)
+        layout.addWidget(subtitle)
+
         form = QFormLayout()
         self.username_input = QLineEdit()
-        self.username_input.setPlaceholderText("Username")
+        self.username_input.setPlaceholderText("Enter username")
         self.password_input = QLineEdit()
-        self.password_input.setPlaceholderText("Password")
+        self.password_input.setPlaceholderText("Enter password")
         self.password_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self.username_input.returnPressed.connect(self._login_as_admin)
         self.password_input.returnPressed.connect(self._login_as_admin)
         form.addRow("Username:", self.username_input)
         form.addRow("Password:", self.password_input)
         layout.addLayout(form)
 
         self.admin_login_button = QPushButton("Login as Administrator")
+        self.admin_login_button.setDefault(True)
         self.admin_login_button.clicked.connect(self._login_as_admin)
         layout.addWidget(self.admin_login_button)
 
-        self.guest_button = QPushButton("Continue as Guest (Read-Only)")
+        self.guest_button = QPushButton("Continue as Guest")
         self.guest_button.setObjectName("guestButton")
         self.guest_button.clicked.connect(self._continue_as_guest)
         layout.addWidget(self.guest_button)
@@ -60,6 +69,9 @@ class LoginDialog(QDialog):
                 color: #17212b;
                 font-size: 21px;
                 font-weight: 700;
+            }
+            #loginSubtitle {
+                color: #64748b;
                 padding-bottom: 4px;
             }
             QLineEdit {
