@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -56,6 +57,15 @@ class StandingsView(QWidget):
 
         header_row.addStretch()
 
+        round_lbl = QLabel("Standings at:")
+        round_lbl.setStyleSheet("font-weight: 600; color: #475569;")
+        header_row.addWidget(round_lbl)
+
+        self.round_selector = QComboBox()
+        self.round_selector.setMinimumWidth(150)
+        self.round_selector.currentIndexChanged.connect(self.refresh)
+        header_row.addWidget(self.round_selector)
+
         self.export_btn = QPushButton("Export Standings")
         self.export_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.export_btn.clicked.connect(self._export_standings)
@@ -104,7 +114,30 @@ class StandingsView(QWidget):
         layout.addWidget(card, 1)
 
     def refresh(self):
-        self.standings = models.calculate_standings(self.db_name)
+        if hasattr(self, "round_selector"):
+            current_round = self.round_selector.currentData()
+            matches = models.get_all_matches(self.db_name)
+            rounds = sorted({match["round_number"] for match in matches})
+
+            self.round_selector.blockSignals(True)
+            self.round_selector.clear()
+            self.round_selector.addItem("All rounds", None)
+            for round_num in rounds:
+                self.round_selector.addItem(f"Round {round_num}", round_num)
+
+            if current_round in rounds:
+                self.round_selector.setCurrentIndex(rounds.index(current_round) + 1)
+            else:
+                self.round_selector.setCurrentIndex(0)
+            self.round_selector.blockSignals(False)
+            selected_round = self.round_selector.currentData()
+        else:
+            selected_round = None
+
+        self.standings = models.calculate_standings(
+            self.db_name,
+            through_round=selected_round,
+        )
         self.table.setRowCount(0)
 
         for idx, row in enumerate(self.standings):

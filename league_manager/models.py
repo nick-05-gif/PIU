@@ -792,8 +792,11 @@ def get_all_matches(db_name: str = DEFAULT_DB_NAME) -> list[dict[str, Any]]:
         return _rows_as_dicts(cursor)
 
 
-def calculate_standings(db_name: str = DEFAULT_DB_NAME) -> list[dict[str, Any]]:
-    """Calculate and rank standings using played matches only."""
+def calculate_standings(
+    db_name: str = DEFAULT_DB_NAME,
+    through_round: int | None = None,
+) -> list[dict[str, Any]]:
+    """Calculate standings from played matches through the selected round."""
     with _connection(db_name) as connection:
         teams = connection.execute(
             "SELECT id, name FROM teams ORDER BY name"
@@ -813,13 +816,23 @@ def calculate_standings(db_name: str = DEFAULT_DB_NAME) -> list[dict[str, Any]]:
             }
             for team in teams
         }
-        matches = connection.execute(
-            """
-            SELECT home_team_id, away_team_id, home_goals, away_goals
-            FROM matches
-            WHERE is_played = 1
-            """
-        ).fetchall()
+        if through_round is None:
+            matches = connection.execute(
+                """
+                SELECT home_team_id, away_team_id, home_goals, away_goals
+                FROM matches
+                WHERE is_played = 1
+                """
+            ).fetchall()
+        else:
+            matches = connection.execute(
+                """
+                SELECT home_team_id, away_team_id, home_goals, away_goals
+                FROM matches
+                WHERE is_played = 1 AND round_number <= ?
+                """,
+                (through_round,),
+            ).fetchall()
 
     for match in matches:
         home = standings[match["home_team_id"]]

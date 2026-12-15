@@ -66,7 +66,7 @@ class MatchesView(QWidget):
 
         controls.addStretch()
 
-        round_lbl = QLabel("Filter by:")
+        round_lbl = QLabel("Select Round:")
         round_lbl.setStyleSheet("font-weight: 600; color: #475569;")
         controls.addWidget(round_lbl)
 
@@ -295,6 +295,9 @@ class MatchesView(QWidget):
         home_name = self.matches_table.item(row, 0).text()
         away_name = self.matches_table.item(row, 1).text()
         self._notify(f"Score updated: {home_name} {h_val} - {a_val} {away_name}", "success")
+        win = self.window()
+        if hasattr(win, "standings_view"):
+            win.standings_view.refresh()
 
     def _generate_fixture(self):
         teams = models.get_all_teams(self.db_name)
@@ -344,4 +347,7 @@ class MatchesView(QWidget):
             rotation = [rotation[0]] + [rotation[-1]] + rotation[1:-1]
 
         self.refresh()
+        win = self.window()
+        if hasattr(win, "standings_view"):
+            win.standings_view.refresh()
         self._notify(f"Schedule generated ({num_rounds} rounds)", "success")
